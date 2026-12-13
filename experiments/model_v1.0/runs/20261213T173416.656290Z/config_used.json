@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "description": "Final synthesis model selected from the geometry-aware ensemble experiments.",
+  "changelog_from_previous": "Consolidated v0.4 geometric imputation and v0.5 soft voting, retaining the feature set selected after v0.6's log-volume ablation.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric"
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "ordinal_logit",
+      "grad_boost",
+      "extra_trees"
+    ],
+    "member_params": {
+      "ordinal_logit": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      },
+      "grad_boost": {
+        "n": 800,
+        "lr": 0.025,
+        "depth": 2,
+        "sub": 0.8
+      },
+      "extra_trees": {
+        "n": 500,
+        "leaf": 4,
+        "mf": 1.0
+      }
+    },
+    "weights": null
+  }
+}

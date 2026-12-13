@@ -1,0 +1,69 @@
+{
+  "run_id": "20261213T174010.741812Z",
+  "model_version": "model_v1.0",
+  "evaluated_at_utc": "2026-12-13T17:41:16.248640+00:00",
+  "training_rows": 5400,
+  "development_rows": 1800,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "scenarios": [
+    {
+      "name": "clean",
+      "rate": 0.0
+    },
+    {
+      "name": "missing",
+      "rate": 0.1
+    },
+    {
+      "name": "missing",
+      "rate": 0.3
+    },
+    {
+      "name": "outliers",
+      "rate": 0.05
+    },
+    {
+      "name": "outliers",
+      "rate": 0.1
+    },
+    {
+      "name": "messy",
+      "rate": 0.2
+    },
+    {
+      "name": "messy",
+      "rate": 0.5
+    },
+    {
+      "name": "combined",
+      "rate": 0.1
+    },
+    {
+      "name": "combined",
+      "rate": 0.2
+    }
+  ],
+  "configured_preprocessing": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric"
+  },
+  "clean_macro_f1": {
+    "configured": 0.9503697651855996,
+    "median_mode_no_repair": 0.9337184987297142
+  },
+  "model_config_sha256": "4ea299d40604f5428be002fa433c1344223dcbaa31f70a056ddadbd1e83042e8",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  },
+  "result_files": [
+    "results.csv",
+    "summary.csv"
+  ],
+  "stress_test_directory": "experiments\\model_v1.0\\stress_tests\\20261213T174010.741812Z"
+}

@@ -1,0 +1,104 @@
+{
+  "model_version": "model_v1.0",
+  "run_id": "20261213T173416.656290Z",
+  "evaluated_at_utc": "2026-12-13T17:37:11.024686+00:00",
+  "training_rows": 5400,
+  "development_rows": 1800,
+  "cross_validation": {
+    "protocol": "5-fold stratified CV repeated 3 times",
+    "macro_f1_mean": 0.9595584642323177,
+    "macro_f1_std": 0.004261857261069272,
+    "accuracy_mean": 0.960679012345679,
+    "fold_macro_f1": [
+      0.956881627093881,
+      0.9655399238034765,
+      0.9546566269889917,
+      0.9638550285389161,
+      0.9550649834668744,
+      0.9542073316771044,
+      0.9611233455701692,
+      0.965105516634241,
+      0.9601730965869891,
+      0.9571036573731991,
+      0.9617819641313262,
+      0.9618234356388969,
+      0.953650078155515,
+      0.9650782432422652,
+      0.9573321045829201
+    ]
+  },
+  "development": {
+    "macro_f1": 0.9503697651855996,
+    "macro_f1_bootstrap_ci95": [
+      0.9405519730842723,
+      0.9605719871416907
+    ],
+    "accuracy": 0.9516666666666667,
+    "per_class_f1": {
+      "Budget": 0.9796839729119639,
+      "Mid-range": 0.9324009324009324,
+      "Premium": 0.9390243902439024
+    }
+  },
+  "provenance": {
+    "model_version": "model_v1.0",
+    "git_revision": "7823d646417da1bf3fd4ca15d56f53ca341e0ff4",
+    "seed": 42,
+    "model_config": {
+      "version": "1.0",
+      "description": "Final synthesis model selected from the geometry-aware ensemble experiments.",
+      "changelog_from_previous": "Consolidated v0.4 geometric imputation and v0.5 soft voting, retaining the feature set selected after v0.6's log-volume ablation.",
+      "seed": 42,
+      "validation": {
+        "folds": 5,
+        "repeats": 3,
+        "n_jobs": 1
+      },
+      "pipeline": {
+        "categorical_strategy": "marginalize",
+        "repair_inconsistent_measurements": true,
+        "numeric_strategy": "geometric"
+      },
+      "ensemble": {
+        "type": "soft_vote",
+        "members": [
+          "ordinal_logit",
+          "grad_boost",
+          "extra_trees"
+        ],
+        "member_params": {
+          "ordinal_logit": {
+            "knots": 0,
+            "inter": false,
+            "alpha": 0.0001
+          },
+          "grad_boost": {
+            "n": 800,
+            "lr": 0.025,
+            "depth": 2,
+            "sub": 0.8
+          },
+          "extra_trees": {
+            "n": 500,
+            "leaf": 4,
+            "mf": 1.0
+          }
+        },
+        "weights": null
+      }
+    },
+    "model_config_sha256": "4ea299d40604f5428be002fa433c1344223dcbaa31f70a056ddadbd1e83042e8",
+    "data_sha256": {
+      "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+      "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+    },
+    "software": {
+      "python": "3.13.1",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  }
+}

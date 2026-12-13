@@ -1,0 +1,55 @@
+{
+  "version": "0.6",
+  "description": "Volume-feature ablation on the final soft-voting ensemble.",
+  "changelog_from_previous": "Added Extra Trees and tested log-volume as an additional feature in the v0.5 soft-voting ensemble.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric"
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "ordinal_logit",
+      "grad_boost",
+      "extra_trees"
+    ],
+    "member_params": {
+      "ordinal_logit": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      },
+      "grad_boost": {
+        "n": 800,
+        "lr": 0.025,
+        "depth": 2,
+        "sub": 0.8
+      },
+      "extra_trees": {
+        "n": 500,
+        "leaf": 4,
+        "mf": 1.0,
+        "cols": [
+          "lcarat",
+          "cut_o",
+          "color_o",
+          "clarity_o",
+          "depth",
+          "table",
+          "x",
+          "y",
+          "z",
+          "lvol"
+        ]
+      }
+    },
+    "weights": null
+  }
+}

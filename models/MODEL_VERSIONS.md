@@ -33,6 +33,34 @@ and per-version metrics. Cross-validation standard deviations describe
 variation across the 15 fold scores; they are not confidence intervals for
 independent datasets.
 
+## Dated re-evaluation and robustness runs
+
+Every configured version was re-evaluated on 2026-12-13 UTC (2026-12-14 in
+the project's UTC+08:00 local time). Each evaluation used repeated
+stratified 5-fold CV on `train.csv` and one held-out score on
+`development.csv`. Stress runs used three deterministic corruption seeds;
+the minimum is taken over missing, outlier, messy-text, and combined
+scenarios. The simple-preprocessing column uses the same estimator with
+median imputation, mode grade filling, and no geometric repair.
+
+| Version | Evaluation UTC | Stress-test UTC | Clean dev Macro-F1 | Worst configured stress Macro-F1 | Worst simple-preprocessing Macro-F1 |
+|---|---|---|---:|---:|---:|
+| `model_v0.1` | 17:26 | 17:37 | 0.1802 | 0.1802 | 0.1802 |
+| `model_v0.2` | 17:27 | 17:37 | 0.8434 | 0.6951 | 0.6951 |
+| `model_v0.3` | 17:28 | 17:38 | 0.9184 | 0.7764 | 0.7764 |
+| `model_v0.4` | 17:28 | 17:38 | 0.9462 | 0.9087 | 0.7298 |
+| `model_v0.5` | 17:31 | 17:39 | 0.9506 | 0.9106 | 0.7377 |
+| `model_v0.6` | 17:34 | 17:40 | 0.9515 | 0.9135 | 0.7401 |
+| `model_v1.0` | 17:37 | 17:41 | 0.9504 | 0.9120 | 0.7397 |
+
+These are dated reruns, not replacements for the original model-selection
+history above. Full per-run fold scores, metrics, scenarios, seeds, and input
+hashes are retained under `experiments/model_vX.Y/`; the cross-version
+indexes are `experiments/run_history.csv` and
+`experiments/stress_test_history.csv`. All versions' lowest stress score
+occurred with 30% of cells missing, except the majority baseline, whose
+predictions are unaffected by input corruption.
+
 ## Iterative experimental record
 
 ### `model_v0.1` — establish a meaningful baseline

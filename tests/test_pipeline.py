@@ -132,6 +132,20 @@ def test_end_to_end_prediction_format(tmp_path=None):
     assert set(clf.predict(new)) <= {0, 1, 2}
 
 
+def test_stress_corruption_is_repeatable_and_keeps_targets():
+    from src.stress_test import corrupt
+
+    raw = pd.read_csv(DEV_CSV, dtype=str, keep_default_na=False).head(20)
+    first = corrupt(raw, "missing", 1.0, np.random.default_rng(42))
+    second = corrupt(raw, "missing", 1.0, np.random.default_rng(42))
+
+    pd.testing.assert_frame_equal(first, second)
+    assert first.value_band.equals(raw.value_band)
+    assert first.record_id.equals(raw.record_id)
+    assert all(first[column].isin(["", "NA", "?", "null", "-"]).all()
+               for column in FEATURE_COLS)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

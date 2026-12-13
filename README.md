@@ -16,8 +16,14 @@ predicting diamond value tiers from their recorded characteristics.
 - `src/` contains data cleaning, geometric repair, features, estimators,
   evaluation, training, and prediction code.
 - `experiments/model_vX.Y/` contains the latest evaluation outputs for that
-  version. Re-running evaluation replaces those outputs; there is no per-run
-  directory.
+  version. Timestamped evaluations are also preserved under
+  `experiments/model_vX.Y/runs/`.
+- `experiments/model_vX.Y/stress_tests/` contains dated robustness runs for
+  each model version.
+- `experiments/run_history.csv` records the UTC date, scores, config hash, and
+  data hashes for every evaluation run.
+- `experiments/stress_test_history.csv` indexes dated stress-test runs across
+  model versions.
 - `models/model_vX.Y/` contains the fitted model and provenance manifest.
 - `submissions/model_vX.Y/` contains the predictions created by that version.
 - `reports/` contains the team declaration and final presentation deliverables.
@@ -42,8 +48,19 @@ Run commands from this project root.
 python -m tests.test_pipeline
 
 # Evaluate the active version: repeated CV on train.csv, then one held-out
-# evaluation on development.csv. This writes the latest results for that version.
+# evaluation on development.csv. The dated run is retained.
 python -m src.evaluate
+
+# Evaluate every configured version and keep a separate dated run for each.
+python -m src.run_experiments
+
+# Or evaluate selected versions without editing source files.
+$env:DIAMOND_MODEL_VERSION = "1.0"
+python -m src.run_experiments --versions 0.4 0.5 1.0
+
+# Stress-test the active model or every configured version.
+python -m src.stress_test
+python -m src.stress_test --all
 
 # Evaluate a specific saved version without editing source files.
 $env:DIAMOND_MODEL_VERSION = "0.1"
@@ -67,8 +84,8 @@ record, with labels `Budget`, `Mid-range`, or `Premium`.
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses `1.0`. Set it to `0.1` through `0.6` to reproduce the recorded
-baseline and intermediate experiments. The matching
+project uses `1.0`. Set it to `0.1` through `0.6` or `1.0` to reproduce the
+recorded baseline and intermediate experiments. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails
 explicitly. Evaluation and training create their version-specific output
@@ -76,7 +93,8 @@ directories automatically.
 
 Create a new model version when the algorithm, features, preprocessing, or
 training configuration changes. Results from different versions are recorded
-separately. Re-running the same version refreshes its latest outputs.
+separately. Re-running a version refreshes its latest outputs and creates an
+immutable timestamped run record.
 When creating a version, add its JSON config and output directories, then add a
 version entry to `models/MODEL_VERSIONS.md` using the template there. The
 version registry describes the human-readable differences; the JSON config

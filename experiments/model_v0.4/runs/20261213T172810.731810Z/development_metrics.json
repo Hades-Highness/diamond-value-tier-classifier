@@ -1,0 +1,91 @@
+{
+  "model_version": "model_v0.4",
+  "run_id": "20261213T172810.731810Z",
+  "evaluated_at_utc": "2026-12-13T17:28:55.390582+00:00",
+  "training_rows": 5400,
+  "development_rows": 1800,
+  "cross_validation": {
+    "protocol": "5-fold stratified CV repeated 3 times",
+    "macro_f1_mean": 0.9553289174191163,
+    "macro_f1_std": 0.005443120719405522,
+    "accuracy_mean": 0.9562345679012346,
+    "fold_macro_f1": [
+      0.95405056516506,
+      0.9624769033342012,
+      0.9411176605040835,
+      0.9602936764563709,
+      0.9571261114230009,
+      0.9541591195092695,
+      0.955388525434759,
+      0.9577126453080012,
+      0.9513542857809881,
+      0.9554544619060747,
+      0.9576714700474748,
+      0.9567623018287753,
+      0.9529800980610358,
+      0.9634963304121312,
+      0.9498896061155214
+    ]
+  },
+  "development": {
+    "macro_f1": 0.946185086791183,
+    "macro_f1_bootstrap_ci95": [
+      0.9357530200355141,
+      0.956855282605572
+    ],
+    "accuracy": 0.9477777777777778,
+    "per_class_f1": {
+      "Budget": 0.9803625377643505,
+      "Mid-range": 0.9270186335403726,
+      "Premium": 0.9311740890688259
+    }
+  },
+  "provenance": {
+    "model_version": "model_v0.4",
+    "git_revision": "7823d646417da1bf3fd4ca15d56f53ca341e0ff4",
+    "seed": 42,
+    "model_config": {
+      "version": "0.4",
+      "description": "Geometry-aware ordinal logistic model with probabilistic missing-grade handling.",
+      "changelog_from_previous": "Introduced geometric consistency repair and imputation with an ordinal logistic estimator and probabilistic missing-grade marginalization.",
+      "seed": 42,
+      "validation": {
+        "folds": 5,
+        "repeats": 3,
+        "n_jobs": 1
+      },
+      "pipeline": {
+        "categorical_strategy": "marginalize",
+        "repair_inconsistent_measurements": true,
+        "numeric_strategy": "geometric"
+      },
+      "ensemble": {
+        "type": "soft_vote",
+        "members": [
+          "ordinal_logit"
+        ],
+        "member_params": {
+          "ordinal_logit": {
+            "knots": 0,
+            "inter": false,
+            "alpha": 0.0001
+          }
+        },
+        "weights": null
+      }
+    },
+    "model_config_sha256": "f1c601ecd602510430970e6fb12f42976323c51509dc6d310af1d35370f39b2e",
+    "data_sha256": {
+      "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+      "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+    },
+    "software": {
+      "python": "3.13.1",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 {
   "model_version": "model_v1.0",
-  "evaluated_at_utc": "2026-12-13T15:13:53.920641+00:00",
+  "run_id": "20261213T173416.656290Z",
+  "evaluated_at_utc": "2026-12-13T17:37:11.024686+00:00",
   "training_rows": 5400,
   "development_rows": 1800,
   "cross_validation": {
@@ -41,7 +42,7 @@
   },
   "provenance": {
     "model_version": "model_v1.0",
-    "git_revision": "3b91d6cdd34a6d3d716a71a707a9fecdff4bfbba",
+    "git_revision": "7823d646417da1bf3fd4ca15d56f53ca341e0ff4",
     "seed": 42,
     "model_config": {
       "version": "1.0",

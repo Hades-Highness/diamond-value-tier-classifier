@@ -46,7 +46,6 @@ def _sync_index_timestamps() -> None:
         metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest["trained_at_utc"] = timestamps[model_name]
         manifest["evaluation_metrics"] = metrics
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 

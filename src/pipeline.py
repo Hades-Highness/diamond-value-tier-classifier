@@ -5,7 +5,12 @@ from configs.config import MODEL_CONFIG
 from .models import DiamondTierClassifier, build_model
 
 
-def make_model() -> DiamondTierClassifier:
+def make_model(
+    *,
+    cat_strategy: str | None = None,
+    repair: bool | None = None,
+    numeric_strategy: str | None = None,
+) -> DiamondTierClassifier:
     """Create an unfitted end-to-end classifier from the active model config."""
     pipeline_config = MODEL_CONFIG["pipeline"]
     ensemble_config = MODEL_CONFIG["ensemble"]
@@ -18,7 +23,11 @@ def make_model() -> DiamondTierClassifier:
     )
     return DiamondTierClassifier(
         estimator,
-        cat_strategy=pipeline_config["categorical_strategy"],
-        repair=pipeline_config["repair_inconsistent_measurements"],
-        numeric_strategy=pipeline_config["numeric_strategy"],
+        cat_strategy=cat_strategy or pipeline_config["categorical_strategy"],
+        repair=(
+            pipeline_config["repair_inconsistent_measurements"]
+            if repair is None
+            else repair
+        ),
+        numeric_strategy=numeric_strategy or pipeline_config["numeric_strategy"],
     )
