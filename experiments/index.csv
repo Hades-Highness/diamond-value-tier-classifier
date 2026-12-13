@@ -1,0 +1,2 @@
+model_version,evaluated_at_utc,cv_macro_f1_mean,cv_macro_f1_std,development_macro_f1,development_accuracy,experiment_directory
+model_v1.0,2026-12-13T12:55:25.703401+00:00,0.9595584642323177,0.004261857261069272,0.9503697651855996,0.9516666666666667,experiments\model_v1.0

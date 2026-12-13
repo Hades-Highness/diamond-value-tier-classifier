@@ -1,0 +1,16 @@
+{
+  "team_name": "Nova Team",
+  "members": [
+    {
+      "student_name": "MOUSSAOUI MOHAMED CHARIF",
+      "student_id": 2017224139,
+      "contribution": "REPLACE_WITH_VERIFIED_CONTRIBUTION"
+    },
+    {
+      "student_name": "REPLACE_WITH_MEMBER_2",
+      "student_id": 201722,
+      "contribution": "REPLACE_WITH_VERIFIED_CONTRIBUTION"
+    }
+  ],
+  "use_declaration": "REPLACE_WITH_AN_ACCURATE_DECLARATION_OF_THE_TOOLS_USED_BY_THE_TEAM"
+}

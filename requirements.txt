@@ -1,0 +1,13 @@
+# Core ML Pipeline Dependencies
+numpy
+pandas
+scipy
+scikit-learn
+joblib
+threadpoolctl
+matplotlib
+
+# Rebuild report and PPT Dependencies
+reportlab
+python-pptx
+pymupdf
