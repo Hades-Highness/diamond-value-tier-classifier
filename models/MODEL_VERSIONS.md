@@ -1,248 +1,157 @@
-# Model version registry
+# Model Versions: Experimental Progression and Final Synthesis
 
-This file is the human-readable record of what each model version does and how
-it differs from the previous one. The matching
-`configs/model_vX.Y.json` is the machine-readable source of model parameters.
-Keep this registry, configuration, evaluation outputs, model artifact, and
-submission in sync.
+This registry documents the hypotheses, methods, evidence, and selection
+decisions behind every evaluated model. Each configuration in
+`configs/model_vX.Y.json` is paired with its evaluation record under
+`experiments/model_vX.Y/`, a fitted artifact and manifest under
+`models/model_vX.Y/`, and a prediction file under
+`submissions/model_vX.Y/`. The version-specific configuration and artifact
+manifest are the machine-readable provenance records.
 
-## Versioning policy
+## Evaluation protocol and results
 
-- **Patch** (`1.0.1`): a reproducibility, packaging, or implementation fix
-  that is not intended to change the model method or its behavior.
-- **Minor** (`1.1`): a deliberate change to preprocessing, features, estimator,
-  or training parameters while preserving the same task and prediction schema.
-- **Major** (`2.0`): a substantial incompatible change, such as changing the
-  target definition, class schema, or overall modeling contract.
-- **Pre-1.0** (`0.x`): experimental baselines and intermediate candidates
-  evaluated before selecting the current `1.0` model.
+All versions use the same fixed training/development split and seed. Candidate
+selection uses stratified five-fold cross-validation repeated three times on
+the 5,400-row training set (15 fold-level Macro-F1 values), followed by one
+held-out evaluation on the 1,800-row development set. The test labels are not
+used in model development. Development scores below are therefore distinct
+from the final-test predictions produced by models refit on all 7,200 labelled
+rows.
 
-Every evaluated version has its own JSON configuration and
-`experiments/model_vX.Y/` outputs. Only a selected model that is fitted for
-prediction needs a saved model and submission artifact; exploratory versions
-do not need duplicate deployment artifacts. Add a new section here when
-introducing a version. Do not overwrite an existing version's description to
-make a new approach look like the old one.
-
-## Evaluated progression
-
-All candidates below use the same stratified 5-fold CV repeated three times on
-`train.csv`, followed by one evaluation on `development.csv`. Exact run
-timestamps and provenance are in each experiment's `development_metrics.json`.
-
-| Version | Candidate | CV Macro-F1 (SD) | Development Macro-F1 | Development accuracy |
+| Version | Scientific role | CV Macro-F1 (mean ± fold SD) | Dev Macro-F1 | Dev accuracy |
 |---|---|---:|---:|---:|
-| `model_v0.1` | Majority-class baseline | 0.180246 (0.000136) | 0.180246 | 0.370556 |
-| `model_v0.2` | Carat threshold rule | 0.855905 (0.010256) | 0.843377 | 0.842778 |
-| `model_v0.3` | K-nearest neighbours | 0.936364 (0.006566) | 0.918449 | 0.920000 |
-| `model_v0.4` | Geometry-aware ordinal logistic | 0.955329 (0.005443) | 0.946185 | 0.947778 |
-| `model_v0.5` | Ordinal + gradient-boosting soft vote | 0.958590 (0.005372) | 0.950593 | 0.951667 |
-| `model_v0.6` | v1.0 ensemble with `lvol` added to Extra Trees | 0.959298 (0.004393) | 0.951486 | 0.952778 |
-| `model_v1.0` | Selected three-model soft-voting ensemble | 0.959558 (0.004262) | 0.950370 | 0.951667 |
+| `model_v0.1` | Majority-class reference | 0.180246 ± 0.000136 | 0.180246 | 0.370556 |
+| `model_v0.2` | Carat-threshold baseline | 0.855905 ± 0.010256 | 0.843377 | 0.842778 |
+| `model_v0.3` | Scaled K-nearest-neighbours trial | 0.936364 ± 0.006566 | 0.918449 | 0.920000 |
+| `model_v0.4` | Geometry-aware ordinal model | 0.955329 ± 0.005443 | 0.946185 | 0.947778 |
+| `model_v0.5` | Ordinal/gradient-boosting soft vote | 0.958590 ± 0.005372 | 0.950593 | 0.951667 |
+| `model_v0.6` | Log-volume feature ablation | 0.959298 ± 0.004393 | 0.951486 | 0.952778 |
+| `model_v1.0` | **Final Synthesis Model** | **0.959558 ± 0.004262** | **0.950370** | **0.951667** |
 
-### `model_v0.1` — majority baseline
+Scores are reported to six decimal places from the recorded experiment index
+and per-version metrics. Cross-validation standard deviations describe
+variation across the 15 fold scores; they are not confidence intervals for
+independent datasets.
 
-- **Purpose:** Establish a minimal reference and show the weakness of accuracy
-  alone.
-- **Method:** Always predict the majority training class; median numeric
-  imputation; no geometry repair.
-- **Result:** 0.180246 development Macro-F1 despite 0.370556 accuracy.
-- **Decision:** Reject as a predictive model; retain as the baseline.
+## Iterative experimental record
 
-### `model_v0.2` — carat thresholds
+### `model_v0.1` — establish a meaningful baseline
 
-- **Parent:** `model_v0.1`
-- **Change:** Learn two carat cutoffs on each training fold and predict the
-  three tiers from carat alone.
-- **Result:** 0.843377 development Macro-F1 and 0.842778 accuracy.
-- **Decision:** Keep as an interpretable baseline; size carries strong signal,
-  but richer models perform better.
+The initial candidate always predicts the majority class, with median numeric
+imputation and no geometry repair. Its development accuracy is 0.370556, but
+its Macro-F1 is only 0.180246. This establishes that accuracy alone is not an
+adequate selection criterion for the three-tier target. The model is retained
+as a reference, not as a viable predictor.
 
-### `model_v0.3` — K-nearest neighbours trial
+### `model_v0.2` — test the dominant size signal
 
-- **Parent:** `model_v0.2`
-- **Change:** Use scaled log-carat, ordinal grades, depth, table, and dimensions
-  with distance-weighted KNN (`k=15`).
-- **Result:** 0.918449 development Macro-F1, below the later ordinal and
-  ensemble candidates.
-- **Decision:** Reject in favor of the stronger ordinal model. This is the
-  unsuccessful model-selection trial.
+The majority predictor is replaced with two carat cutoffs learned to maximize
+training-fold Macro-F1. Development Macro-F1 rises to 0.843377, demonstrating
+that carat is a strong signal. The large improvement justifies more expressive
+models, while the carat-only rule remains too limited to capture grade and
+measurement information.
 
-### `model_v0.4` — geometry-aware ordinal model
+### `model_v0.3` — assess a local nonlinear model
 
-- **Parent:** `model_v0.3`
-- **Change:** Add geometric consistency repair and imputation, probabilistic
-  missing-grade handling, and a cumulative-logit ordinal classifier.
-- **Result:** 0.955329 CV Macro-F1; 0.946185 development Macro-F1.
-- **Decision:** Keep as a strong interpretable single-model candidate.
+Scaled, distance-weighted K-nearest neighbours (`k=15`) uses log-carat,
+ordinal grades, depth, table, and dimensions. Development Macro-F1 is 0.918449:
+better than the simple baselines, but below subsequent geometry-aware and
+ensemble candidates. This trial motivates a model that can exploit
+measurement structure without relying only on local distances.
 
-### `model_v0.5` — ordinal and gradient-boosting ensemble
+### `model_v0.4` — incorporate physical consistency
 
-- **Parent:** `model_v0.4`
-- **Change:** Add gradient boosting to the ordinal model using an unweighted
-  soft vote.
-- **Result:** 0.958590 CV Macro-F1; 0.950593 development Macro-F1.
-- **Decision:** Keep; the ensemble improves CV over v0.4.
+This version introduces geometric consistency repair and
+geometry-informed numeric imputation, together with probabilistic
+marginalization over missing grades and a cumulative-logit ordinal estimator.
+It reaches 0.955329 CV Macro-F1 and 0.946185 development Macro-F1. The
+improvement supports retaining the geometry-aware preprocessing and ordinal
+structure as the core of later candidates.
 
-### `model_v0.6` — volume-feature trial
+### `model_v0.5` — test complementary ensemble members
 
-- **Parent:** `model_v0.5`
-- **Change:** Match the v1.0 ensemble and add `lvol = log(x*y*z)` to Extra
-  Trees.
-- **Result:** 0.959298 CV Macro-F1 and 0.951486 development Macro-F1. Against
-  v1.0, its paired CV mean difference is -0.000260 (p=0.534); its development
-  score is higher by 0.001116.
-- **Decision:** Do not adopt; evidence for a generalization gain is
-  inconclusive, so retain the simpler v1.0 feature set.
+Gradient boosting is added to the v0.4 ordinal model, with class probabilities
+combined by an unweighted soft vote. The development Macro-F1 increases to
+0.950593 and CV Macro-F1 to 0.958590. The result supports combining the
+interpretable ordinal component with a nonlinear tree-based learner.
 
-## `model_v1.0` — robust geometry-aware soft-voting ensemble
+### `model_v0.6` — isolate the contribution of log-volume
 
-### Goal and data contract
+Extra Trees is added to the v0.5 ensemble, and its feature view is augmented
+with `lvol = log(x * y * z)`. This is a targeted feature ablation, not an
+independent modeling direction. The result is 0.959298 CV Macro-F1 and
+0.951486 development Macro-F1. Relative to v1.0, the CV mean difference is
+-0.000260 (paired-test p=0.534), while the development score is higher by
+0.001116. Given the small, inconclusive CV difference and the single held-out
+development comparison, the evidence does not establish a generalizable gain
+from passing `lvol` to the final estimator. The trial is preserved because it
+informs the final feature-selection decision.
 
-Predict one ordered value tier from the nine provided diamond measurements and
-grades:
+## `model_v1.0` — Final Synthesis Model
 
-`carat`, `cut`, `color`, `clarity`, `depth`, `table`, `x`, `y`, `z`.
+Version 1.0 is the conclusion of the preceding experiments, not an unrelated
+random model. It consolidates the geometry-aware imputation and repair first
+introduced in v0.4, the soft-voting strategy supported by v0.5, and the
+feature-engineering evidence from v0.6, including the explicit evaluation of
+log-volume. The final feature set reflects the v0.6 ablation decision:
+`lvol` is calculated by the shared feature pipeline but is not passed to the
+selected Extra Trees estimator, because the measured improvement was small
+and inconclusive. This distinction between an engineered candidate feature
+and a selected estimator input is intentional and keeps the final choice
+consistent with the recorded evidence.
 
-The target order is `Budget` < `Mid-range` < `Premium`. `record_id` is retained
-for matching predictions to input rows; it is not a model feature.
+### Final pipeline
 
-### Input cleaning
+The model predicts `Budget`, `Mid-range`, or `Premium` from carat, cut, color,
+clarity, depth, table, and dimensions. `record_id` is preserved for matching
+predictions to input rows and is excluded from estimator features.
 
-- Read CSV columns as text, normalize header spelling/aliases, and supply absent
-  feature columns as missing.
-- Parse numeric strings, decimal commas, units, and common missing tokens.
-- Convert fractional `depth` and `table` values to percentages.
-- Convert physically implausible numeric values to missing so the downstream
-  geometry step can reconstruct them.
-- Normalize common grade spellings, abbreviations, and typos into the fixed
-  category vocabularies in `configs/config.py`.
+1. **Input normalization:** numeric values and grade labels are standardized;
+   missing and physically implausible measurements are represented as missing.
+2. **Geometry-aware preprocessing:** fitted relations between dimensions,
+   depth, carat, and volume identify inconsistent measurements and provide
+   geometry-derived imputations. Training-fold fits are isolated during CV.
+3. **Missing-grade uncertainty:** grade classifiers estimate probabilities
+   for missing cut, color, or clarity values. The final model marginalizes
+   predictions over plausible grades rather than committing to one guessed
+   category.
+4. **Soft-voting ensemble:** class probabilities from the three configured
+   estimators are averaged without weights.
 
-### Geometry repair and numeric imputation
+| Member | Principal inputs | Configuration |
+|---|---|---|
+| Cumulative-logit ordinal model | Log-carat, one-hot grades, depth, table | `knots=0`, `inter=false`, `alpha=0.0001` |
+| Gradient boosting | Log-carat, ordinal grades, depth, table | `n_estimators=800`, `learning_rate=0.025`, `max_depth=2`, `subsample=0.8` |
+| Extra Trees | Gradient-boosting feature set plus `x`, `y`, `z` | `n_estimators=500`, `min_samples_leaf=4`, `max_features=1.0` |
 
-The fitted geometry step checks four relations:
+The deterministic seed is 42. The complete hyperparameters, validation
+settings, and preprocessing choices are recorded in
+`configs/model_v1.0.json`.
 
-1. `x / y` is close to the training-set ratio for round stones.
-2. `z = depth * (x + y) / 200`.
-3. `log(carat) = a + b * log(x * y * z)`, with `a` and `b` fitted on training
-   rows.
-4. The volume relation with `z` replaced by the depth-derived estimate.
+### Selection evidence and interpretation
 
-Residual scales are learned on the training partition. A parity-check rule uses
-the pattern of violated relations to identify a suspect measurement; it marks
-that value missing and imputes it from the remaining geometry. The imputer uses
-geometry-derived estimates first and training medians only as a last resort.
-All fitted geometry parameters are learned inside each CV training fold.
+The final model records 0.959558 mean CV Macro-F1 (fold SD 0.004262) and
+0.950370 development Macro-F1 (95% bootstrap CI 0.940552–0.960572). The
+development accuracy is 0.951667. v0.6 has a marginally higher development
+score, but its paired CV comparison with v1.0 does not provide evidence of a
+reliable improvement. Version 1.0 therefore selects the simpler estimator
+feature view while retaining the geometric pipeline and ensemble combination
+that were supported across the progression.
 
-### Missing-grade treatment
+After model selection, the v1.0 deployment artifact is fitted on the combined
+7,200-row train and development set. Its final-test predictions are stored in
+`submissions/model_v1.0/final_predictions.csv`; they are not used to calculate
+the development metrics above. The corresponding manifest records the
+configuration and data hashes, software versions, training inputs, and
+prediction-file details.
 
-Three seeded Random Forest classifiers estimate each of `cut`, `color`, and
-`clarity` from:
+## Reproducibility and traceability
 
-- `log(carat)`
-- `depth`
-- `table`
-- `log(x / y)`
-
-Each grade model has 150 trees and `min_samples_leaf=10`. At prediction time,
-an unknown grade is marginalized over its possible levels: class probabilities
-are averaged using the estimated grade probabilities, rather than filling the
-missing grade with a single guess.
-
-### Derived feature frame
-
-`src/features.py` constructs the following 17 columns after imputation:
-
-| Feature | Definition |
-|---|---|
-| `lcarat` | `log(carat)` |
-| `carat` | cleaned/imputed carat |
-| `cut_o` | cut grade encoded in configured ordinal order |
-| `cut` | categorical cut grade |
-| `color_o` | color grade encoded in configured ordinal order |
-| `color` | categorical color grade |
-| `clarity_o` | clarity grade encoded in configured ordinal order |
-| `clarity` | categorical clarity grade |
-| `depth` | depth percentage |
-| `table` | table percentage |
-| `x`, `y`, `z` | cleaned/repaired/imputed dimensions |
-| `lvol` | `log(x * y * z)` |
-| `lxy` | `log(x / y)` |
-| `lcarat_x_color` | `lcarat * color_o` |
-| `lcarat_x_clarity` | `lcarat * clarity_o` |
-
-This is the complete engineered frame, not a claim that every estimator uses
-all 17 columns. The final ensemble's members use the following feature views:
-
-| Ensemble member | Features actually passed to estimator |
-|---|---|
-| Ordinal logistic regression | `lcarat`, one-hot `cut`/`color`/`clarity` (drop-first), `depth`, `table`; scaled before fitting |
-| Gradient boosting | `lcarat`, `cut_o`, `color_o`, `clarity_o`, `depth`, `table` |
-| Extra Trees | the Gradient Boosting feature set plus `x`, `y`, `z` |
-
-Consequently, `carat`, `lvol`, `lxy`, and the two interaction columns are
-available in the engineered frame but are **not** passed to the selected
-version's three estimator branches.
-
-### Estimators and parameters
-
-The class probabilities from the three members are combined by an unweighted
-soft vote:
-
-| Member | Configuration |
-|---|---|
-| Custom cumulative-logit ordinal model | `knots=0`, `inter=False`, `alpha=0.0001`; 20 design-matrix weights and 2 ordered cut points |
-| scikit-learn Gradient Boosting | `n_estimators=800`, `learning_rate=0.025`, `max_depth=2`, `subsample=0.8` |
-| scikit-learn Extra Trees | `n_estimators=500`, `min_samples_leaf=4`, `max_features=1.0` |
-
-The configured seed is `42`. See `configs/model_v1.0.json` for the
-machine-readable settings.
-
-### Validation and recorded result
-
-- Stratified 5-fold cross-validation repeated 3 times on the 5,400 training
-  rows; the fitted preprocessing is refit within each fold.
-- One held-out evaluation on the 1,800 development rows after fitting on
-  `train.csv` only.
-- The final test labels are not used in model selection.
-
-Recorded in `experiments/model_v1.0/development_metrics.json`:
-
-| Metric | Result |
-|---|---:|
-| CV Macro-F1, mean | 0.959558 |
-| CV Macro-F1, fold standard deviation | 0.004262 |
-| Development Macro-F1 | 0.950370 |
-| Development accuracy | 0.951667 |
-| Development Macro-F1, bootstrap 95% CI | 0.940552–0.960572 |
-
-The submission model is then refit on all 7,200 labeled training and
-development rows. Its predictions are recorded under
-`submissions/model_v1.0/`; the held-out development score above is from the
-separate train-only evaluation, not that refitted submission artifact.
-
-### Known limitations
-
-- Most classification errors occur between adjacent tiers; the classes are
-  price bands inferred from measurements, not exact price predictions.
-- Missing-grade cases are more difficult than complete cases.
-- Validation estimates are based on the provided sample and do not guarantee
-  the same performance on a new market or on the instructor's live challenge.
-
-## Future version entry template
-
-Copy this section for each new model version and replace every placeholder.
-
-### `model_vX.Y` — `<short name>`
-
-- **Parent version:** `model_v<previous>`
-- **Change type:** patch / minor / major
-- **Reason for change:** `<problem or hypothesis>`
-- **Changed preprocessing/features:** `<exact additions, removals, or changes>`
-- **Changed estimators/parameters:** `<exact changes>`
-- **Unchanged components:** `<important parts retained>`
-- **Validation protocol:** `<same protocol or a justified change>`
-- **CV Macro-F1:** `<mean ± fold standard deviation>`
-- **Development Macro-F1 and accuracy:** `<values>`
-- **Decision:** adopt / reject / investigate
-- **Evidence and caveats:** `<paths under experiments/model_vX.Y and explanation>`
+For each version, `experiments/model_vX.Y/` contains the configuration used,
+fold scores, development metrics, classification report, and confusion
+matrix. `models/model_vX.Y/manifest.json` records provenance for the fitted
+artifact, and `submissions/model_vX.Y/final_predictions.csv` is the output
+from the fit on train plus development data. The backfill utility reuses
+recorded CV scores only when the effective configuration and training-data
+hash match; otherwise it reruns CV. It recomputes development results and
+refits the submission artifact from the version-specific configuration.

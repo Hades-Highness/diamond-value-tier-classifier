@@ -1,6 +1,7 @@
 {
   "version": "0.3",
   "description": "K-nearest-neighbours trial using core and geometry features.",
+  "changelog_from_previous": "Replaced the carat-only rule with scaled, distance-weighted K-nearest neighbours over core and geometry features.",
   "seed": 42,
   "validation": {
     "folds": 5,

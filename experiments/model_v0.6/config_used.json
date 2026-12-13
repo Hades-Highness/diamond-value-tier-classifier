@@ -1,6 +1,7 @@
 {
   "version": "0.6",
   "description": "Volume-feature ablation on the final soft-voting ensemble.",
+  "changelog_from_previous": "Added Extra Trees and tested log-volume as an additional feature in the v0.5 soft-voting ensemble.",
   "seed": 42,
   "validation": {
     "folds": 5,

@@ -1,6 +1,7 @@
 {
   "version": "0.5",
   "description": "Two-model soft vote combining ordinal logistic and gradient boosting.",
+  "changelog_from_previous": "Added gradient boosting to the geometry-aware ordinal model and combined class probabilities with an unweighted soft vote.",
   "seed": 42,
   "validation": {
     "folds": 5,

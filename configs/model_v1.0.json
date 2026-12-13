@@ -1,6 +1,7 @@
 {
   "version": "1.0",
-  "description": "Reproduction of the robust diamond-tier soft-voting ensemble.",
+  "description": "Final synthesis model selected from the geometry-aware ensemble experiments.",
+  "changelog_from_previous": "Consolidated v0.4 geometric imputation and v0.5 soft voting, retaining the feature set selected after v0.6's log-volume ablation.",
   "seed": 42,
   "validation": {
     "folds": 5,

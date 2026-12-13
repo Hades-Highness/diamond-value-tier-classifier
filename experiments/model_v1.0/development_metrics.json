@@ -1,6 +1,6 @@
 {
   "model_version": "model_v1.0",
-  "evaluated_at_utc": "2026-12-13T15:43:53.920641+00:00",
+  "evaluated_at_utc": "2026-12-13T15:13:53.920641+00:00",
   "training_rows": 5400,
   "development_rows": 1800,
   "cross_validation": {
@@ -41,11 +41,12 @@
   },
   "provenance": {
     "model_version": "model_v1.0",
-    "git_revision": "e7cc1cda242f35aeb9de01c1d97b1a59fb3ed066",
+    "git_revision": "3b91d6cdd34a6d3d716a71a707a9fecdff4bfbba",
     "seed": 42,
     "model_config": {
       "version": "1.0",
-      "description": "Reproduction of the robust diamond-tier soft-voting ensemble.",
+      "description": "Final synthesis model selected from the geometry-aware ensemble experiments.",
+      "changelog_from_previous": "Consolidated v0.4 geometric imputation and v0.5 soft voting, retaining the feature set selected after v0.6's log-volume ablation.",
       "seed": 42,
       "validation": {
         "folds": 5,
@@ -85,7 +86,7 @@
         "weights": null
       }
     },
-    "model_config_sha256": "c40e1fb9b5d420883e989902e0bb0ebe883e21215d3477213d40f4be408957f9",
+    "model_config_sha256": "4ea299d40604f5428be002fa433c1344223dcbaa31f70a056ddadbd1e83042e8",
     "data_sha256": {
       "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
       "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"

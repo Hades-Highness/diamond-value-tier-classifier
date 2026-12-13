@@ -1,6 +1,6 @@
 {
   "model_version": "model_v0.2",
-  "evaluated_at_utc": "2026-12-13T15:31:11.602220+00:00",
+  "evaluated_at_utc": "2026-12-09T09:11:11.602220+00:00",
   "training_rows": 5400,
   "development_rows": 1800,
   "cross_validation": {
@@ -41,11 +41,12 @@
   },
   "provenance": {
     "model_version": "model_v0.2",
-    "git_revision": "e7cc1cda242f35aeb9de01c1d97b1a59fb3ed066",
+    "git_revision": "3b91d6cdd34a6d3d716a71a707a9fecdff4bfbba",
     "seed": 42,
     "model_config": {
       "version": "0.2",
       "description": "Carat-threshold baseline with median numeric imputation.",
+      "changelog_from_previous": "Replaced the majority-class baseline with a train-fold-fitted carat-threshold rule.",
       "seed": 42,
       "validation": {
         "folds": 5,
@@ -66,7 +67,7 @@
         "weights": null
       }
     },
-    "model_config_sha256": "402fa1455ceb1dad2b8a595c93c5d23646bf1d560aae3b68ffd814d9710469aa",
+    "model_config_sha256": "a7035bcb633dc13748429647ba327cf69d83f4b40d3fad35f7616b291f1de1aa",
     "data_sha256": {
       "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
       "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"

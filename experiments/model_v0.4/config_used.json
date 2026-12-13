@@ -1,6 +1,7 @@
 {
   "version": "0.4",
   "description": "Geometry-aware ordinal logistic model with probabilistic missing-grade handling.",
+  "changelog_from_previous": "Introduced geometric consistency repair and imputation with an ordinal logistic estimator and probabilistic missing-grade marginalization.",
   "seed": 42,
   "validation": {
     "folds": 5,

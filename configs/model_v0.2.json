@@ -1,6 +1,7 @@
 {
   "version": "0.2",
   "description": "Carat-threshold baseline with median numeric imputation.",
+  "changelog_from_previous": "Replaced the majority-class baseline with a train-fold-fitted carat-threshold rule.",
   "seed": 42,
   "validation": {
     "folds": 5,

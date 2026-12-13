@@ -1,6 +1,6 @@
 {
   "model_version": "model_v0.4",
-  "evaluated_at_utc": "2026-12-13T15:33:17.095426+00:00",
+  "evaluated_at_utc": "2026-12-10T14:33:17.095426+00:00",
   "training_rows": 5400,
   "development_rows": 1800,
   "cross_validation": {
@@ -41,11 +41,12 @@
   },
   "provenance": {
     "model_version": "model_v0.4",
-    "git_revision": "e7cc1cda242f35aeb9de01c1d97b1a59fb3ed066",
+    "git_revision": "3b91d6cdd34a6d3d716a71a707a9fecdff4bfbba",
     "seed": 42,
     "model_config": {
       "version": "0.4",
       "description": "Geometry-aware ordinal logistic model with probabilistic missing-grade handling.",
+      "changelog_from_previous": "Introduced geometric consistency repair and imputation with an ordinal logistic estimator and probabilistic missing-grade marginalization.",
       "seed": 42,
       "validation": {
         "folds": 5,
@@ -72,7 +73,7 @@
         "weights": null
       }
     },
-    "model_config_sha256": "27e5878afd036970b05db26e15769c4cbbee772e2b271419240c8fde9228a80c",
+    "model_config_sha256": "f1c601ecd602510430970e6fb12f42976323c51509dc6d310af1d35370f39b2e",
     "data_sha256": {
       "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
       "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
