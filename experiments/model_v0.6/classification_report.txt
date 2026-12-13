@@ -1,0 +1,10 @@
+              precision    recall  f1-score   support
+
+      Budget     0.9849    0.9760    0.9804       667
+   Mid-range     0.9304    0.9377    0.9341       642
+     Premium     0.9390    0.9409    0.9400       491
+
+    accuracy                         0.9528      1800
+   macro avg     0.9514    0.9515    0.9515      1800
+weighted avg     0.9530    0.9528    0.9529      1800
+

@@ -1,0 +1,29 @@
+{
+  "version": "0.4",
+  "description": "Geometry-aware ordinal logistic model with probabilistic missing-grade handling.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric"
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "ordinal_logit"
+    ],
+    "member_params": {
+      "ordinal_logit": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      }
+    },
+    "weights": null
+  }
+}

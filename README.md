@@ -45,6 +45,11 @@ python -m tests.test_pipeline
 # evaluation on development.csv. This writes the latest results for that version.
 python -m src.evaluate
 
+# Evaluate a specific saved version without editing source files.
+$env:DIAMOND_MODEL_VERSION = "0.1"
+python -m src.evaluate
+$env:DIAMOND_MODEL_VERSION = "1.0"
+
 # After model selection, fit on train + development and write the test predictions.
 python -m src.train
 
@@ -61,7 +66,9 @@ record, with labels `Budget`, `Mid-range`, or `Premium`.
 
 ## Model versions
 
-`configs/config.py` sets `MODEL_VERSION`. The matching
+`DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
+project uses `1.0`. Set it to `0.1` through `0.6` to reproduce the recorded
+baseline and intermediate experiments. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails
 explicitly. Evaluation and training create their version-specific output
@@ -77,9 +84,9 @@ remains authoritative for the exact executable parameters.
 
 ## Validation protocol
 
-The initial version uses stratified 5-fold cross-validation repeated 3 times on
-`train.csv`, with all fitted preprocessing refit inside each fold. The model is
-then fitted on `train.csv` and scored once on `development.csv`. The
+All recorded versions use stratified 5-fold cross-validation repeated 3 times
+on `train.csv`, with fitted preprocessing refit inside each fold. Each model is
+then fitted on `train.csv` and scored once on `development.csv`.
 `final_test_features.csv` labels are not available and are not used to select
 or tune a model.
 

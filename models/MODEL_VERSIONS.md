@@ -14,12 +14,86 @@ submission in sync.
   or training parameters while preserving the same task and prediction schema.
 - **Major** (`2.0`): a substantial incompatible change, such as changing the
   target definition, class schema, or overall modeling contract.
+- **Pre-1.0** (`0.x`): experimental baselines and intermediate candidates
+  evaluated before selecting the current `1.0` model.
 
-Every model version has its own JSON configuration and its own
-`experiments/model_vX.Y/`, `models/model_vX.Y/`, and
-`submissions/model_vX.Y/` directories. Add a new section here when introducing
-a version. Do not overwrite an existing version's description to make a new
-approach look like the old one.
+Every evaluated version has its own JSON configuration and
+`experiments/model_vX.Y/` outputs. Only a selected model that is fitted for
+prediction needs a saved model and submission artifact; exploratory versions
+do not need duplicate deployment artifacts. Add a new section here when
+introducing a version. Do not overwrite an existing version's description to
+make a new approach look like the old one.
+
+## Evaluated progression
+
+All candidates below use the same stratified 5-fold CV repeated three times on
+`train.csv`, followed by one evaluation on `development.csv`. Exact run
+timestamps and provenance are in each experiment's `development_metrics.json`.
+
+| Version | Candidate | CV Macro-F1 (SD) | Development Macro-F1 | Development accuracy |
+|---|---|---:|---:|---:|
+| `model_v0.1` | Majority-class baseline | 0.180246 (0.000136) | 0.180246 | 0.370556 |
+| `model_v0.2` | Carat threshold rule | 0.855905 (0.010256) | 0.843377 | 0.842778 |
+| `model_v0.3` | K-nearest neighbours | 0.936364 (0.006566) | 0.918449 | 0.920000 |
+| `model_v0.4` | Geometry-aware ordinal logistic | 0.955329 (0.005443) | 0.946185 | 0.947778 |
+| `model_v0.5` | Ordinal + gradient-boosting soft vote | 0.958590 (0.005372) | 0.950593 | 0.951667 |
+| `model_v0.6` | v1.0 ensemble with `lvol` added to Extra Trees | 0.959298 (0.004393) | 0.951486 | 0.952778 |
+| `model_v1.0` | Selected three-model soft-voting ensemble | 0.959558 (0.004262) | 0.950370 | 0.951667 |
+
+### `model_v0.1` — majority baseline
+
+- **Purpose:** Establish a minimal reference and show the weakness of accuracy
+  alone.
+- **Method:** Always predict the majority training class; median numeric
+  imputation; no geometry repair.
+- **Result:** 0.180246 development Macro-F1 despite 0.370556 accuracy.
+- **Decision:** Reject as a predictive model; retain as the baseline.
+
+### `model_v0.2` — carat thresholds
+
+- **Parent:** `model_v0.1`
+- **Change:** Learn two carat cutoffs on each training fold and predict the
+  three tiers from carat alone.
+- **Result:** 0.843377 development Macro-F1 and 0.842778 accuracy.
+- **Decision:** Keep as an interpretable baseline; size carries strong signal,
+  but richer models perform better.
+
+### `model_v0.3` — K-nearest neighbours trial
+
+- **Parent:** `model_v0.2`
+- **Change:** Use scaled log-carat, ordinal grades, depth, table, and dimensions
+  with distance-weighted KNN (`k=15`).
+- **Result:** 0.918449 development Macro-F1, below the later ordinal and
+  ensemble candidates.
+- **Decision:** Reject in favor of the stronger ordinal model. This is the
+  unsuccessful model-selection trial.
+
+### `model_v0.4` — geometry-aware ordinal model
+
+- **Parent:** `model_v0.3`
+- **Change:** Add geometric consistency repair and imputation, probabilistic
+  missing-grade handling, and a cumulative-logit ordinal classifier.
+- **Result:** 0.955329 CV Macro-F1; 0.946185 development Macro-F1.
+- **Decision:** Keep as a strong interpretable single-model candidate.
+
+### `model_v0.5` — ordinal and gradient-boosting ensemble
+
+- **Parent:** `model_v0.4`
+- **Change:** Add gradient boosting to the ordinal model using an unweighted
+  soft vote.
+- **Result:** 0.958590 CV Macro-F1; 0.950593 development Macro-F1.
+- **Decision:** Keep; the ensemble improves CV over v0.4.
+
+### `model_v0.6` — volume-feature trial
+
+- **Parent:** `model_v0.5`
+- **Change:** Match the v1.0 ensemble and add `lvol = log(x*y*z)` to Extra
+  Trees.
+- **Result:** 0.959298 CV Macro-F1 and 0.951486 development Macro-F1. Against
+  v1.0, its paired CV mean difference is -0.000260 (p=0.534); its development
+  score is higher by 0.001116.
+- **Decision:** Do not adopt; evidence for a generalization gain is
+  inconclusive, so retain the simpler v1.0 feature set.
 
 ## `model_v1.0` — robust geometry-aware soft-voting ensemble
 

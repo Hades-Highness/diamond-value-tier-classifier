@@ -5,6 +5,10 @@ Run from the project root:   python -m tests.test_pipeline
 """
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import check_grad
@@ -23,6 +27,25 @@ def test_active_model_version_is_explicit():
     assert MODEL_NAME == "model_v1.0"
     assert MODEL_CONFIG_PATH.is_file()
     assert MODEL_CONFIG["version"] == MODEL_VERSION
+
+
+def test_model_version_can_be_selected_without_source_edits():
+    env = os.environ.copy()
+    env["DIAMOND_MODEL_VERSION"] = "0.3"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from configs.config import MODEL_CONFIG, MODEL_CONFIG_PATH, MODEL_VERSION; "
+            "print(MODEL_VERSION, MODEL_CONFIG['version'], MODEL_CONFIG_PATH.name)",
+        ],
+        cwd=TRAIN_CSV.parents[2],
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.strip() == "0.3 0.3 model_v0.3.json"
 
 
 def test_course_data_loads_with_expected_labels():

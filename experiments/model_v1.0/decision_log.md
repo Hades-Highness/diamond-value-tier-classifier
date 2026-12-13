@@ -1,52 +1,58 @@
-# Model v1.0 — decision record
+# Model progression and decision record
 
-## Scope
-
-This version reproduces the selected solution from the supplied project:
-geometric measurement repair and imputation, probabilistic handling of missing
-grades, and a soft-voting ensemble of ordinal logistic regression, gradient
-boosting, and extra trees.
-
-## Validation
+## Validation protocol
 
 - Stratified 5-fold cross-validation repeated three times on `train.csv`.
-- Every fitted preprocessing step is trained inside each training fold.
-- `development.csv` is scored once after fitting on `train.csv`.
-- The final test labels are unavailable and are not used for model selection.
-- The configured seed is 42.
+- All fitted preprocessing is refit inside each fold.
+- Each candidate is fitted on `train.csv` and evaluated once on `development.csv`.
+- The seed is 42. The hidden final-test labels are never used.
+- All comparisons use the same data, splits, software environment, and Macro-F1
+  metric. Exact timestamps, fold scores, configurations, and provenance are in
+  each version's `development_metrics.json` and related files.
 
-Run `python -m src.evaluate` to write the latest fold scores, development
-classification report, confusion matrix, and metrics into this directory.
-Those generated results are authoritative for this clean project.
+## Staged experiments
 
-## Prior evidence to reproduce
+| Version | Model change | CV Macro-F1 (SD) | Development Macro-F1 | Accuracy | Decision |
+|---|---|---:|---:|---:|---|
+| v0.1 | Majority-class baseline | 0.180246 (0.000136) | 0.180246 | 0.370556 | Reject; accuracy hides failure on two classes. |
+| v0.2 | Carat threshold rule | 0.855905 (0.010256) | 0.843377 | 0.842778 | Keep as an interpretable baseline. |
+| v0.3 | K-nearest neighbours on core and geometry features | 0.936364 (0.006566) | 0.918449 | 0.920000 | Reject; weaker than later candidates. |
+| v0.4 | Geometry-aware ordinal logistic model | 0.955329 (0.005443) | 0.946185 | 0.947778 | Keep as a strong single-model candidate. |
+| v0.5 | Add gradient boosting to the ordinal model | 0.958590 (0.005372) | 0.950593 | 0.951667 | Keep; ensemble improves CV over v0.4. |
+| v0.6 | Add `lvol` to the Extra Trees branch of the final ensemble | 0.959298 (0.004393) | 0.951486 | 0.952778 | Do not adopt; small dev gain, no reliable CV gain. |
+| v1.0 | Ordinal + gradient boosting + Extra Trees, without `lvol` | 0.959558 (0.004262) | 0.950370 | 0.951667 | Select; best mean CV Macro-F1 with the simpler feature set. |
 
-The source project reported a development Macro-F1 of 0.9504 and repeated-CV
-Macro-F1 of 0.9596 for the selected ensemble. These are historical reference
-values, not results from this clean project's runtime. Compare them with the
-generated metrics after evaluation; do not assume they reproduce exactly across
-Python and library versions.
+The v0.6 vs v1.0 paired comparison on the same 15 CV folds gives a mean
+Macro-F1 difference of -0.000260 (v0.6 minus v1.0; paired t-test p=0.534).
+The development score favors v0.6 by 0.001116, but that small difference is
+not enough evidence to add a redundant feature. `lvol` is already computed in
+the feature frame; v0.6 explicitly tests passing it to Extra Trees.
 
-## Clean-project reproduction
+## Lessons
 
-Evaluated in the new project's Python 3.13.1 environment with scikit-learn
-1.10.0:
+- The majority baseline gets 37% accuracy by predicting only Budget, while its
+  Macro-F1 is 0.18. This confirms why the official Macro-F1 matters.
+- Carat alone is highly informative, but does not match the final ensemble.
+- KNN is a credible traditional-model trial, but trails the ordinal model and
+  ensemble on both CV and development data.
+- The ordinal model provides a strong interpretable foundation. Adding
+  gradient boosting improves the repeated-CV mean.
+- Adding `lvol` produces a slightly better single development result but a
+  slightly worse CV mean. The evidence is inconclusive, so v1.0 keeps the
+  simpler feature set.
 
-- Repeated-CV Macro-F1: 0.959558 (standard deviation 0.004262).
-- Development Macro-F1: 0.950370; accuracy: 0.951667.
-- The development classification report and confusion matrix are saved beside
-  `development_metrics.json`.
-- Refit on all 7,200 labelled rows, the model produced 1,400 predictions:
-  Budget 515, Mid-range 510, Premium 375.
+## Reproduction
 
-## Unsuccessful and surprising experiments retained from the source work
+Select a configuration without editing code, for example:
 
-- The first measurement-repair rule missed clearly inconsistent rows because
-  it required every independent estimate to agree. The replacement uses the
-  pattern of violations across four physical relations.
-- k-nearest neighbours scored about 0.905 CV on all features, but about 0.944
-  after restricting the feature set to log-carat, colour, and clarity.
-- More flexible ordinal splines/interactions, Frank–Hall decomposition, and
-  stacking did not reliably improve the simpler selected model.
-- Class-weight tuning produced different weights on different out-of-fold
-  samples, so the apparent gain was not adopted.
+```powershell
+$env:DIAMOND_MODEL_VERSION = "0.3"
+python -m src.evaluate
+$env:DIAMOND_MODEL_VERSION = "1.0"
+python -m src.evaluate
+```
+
+The final v1.0 evaluation was rerun after the candidate trials. Its CV
+Macro-F1 was 0.959558 (SD 0.004262); development Macro-F1 was 0.950370 and
+accuracy was 0.951667. The existing final model artifact predicts all 1,400
+test rows as Budget 515, Mid-range 510, and Premium 375.

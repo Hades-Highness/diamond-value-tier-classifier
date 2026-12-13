@@ -1,0 +1,96 @@
+{
+  "model_version": "model_v0.5",
+  "evaluated_at_utc": "2026-12-13T15:35:27.274463+00:00",
+  "training_rows": 5400,
+  "development_rows": 1800,
+  "cross_validation": {
+    "protocol": "5-fold stratified CV repeated 3 times",
+    "macro_f1_mean": 0.9585904602068099,
+    "macro_f1_std": 0.005371598811211045,
+    "accuracy_mean": 0.9595061728395061,
+    "fold_macro_f1": [
+      0.9587502870484216,
+      0.9665726478457323,
+      0.9478502606696971,
+      0.9603558118405763,
+      0.9542333250775862,
+      0.9558629750536546,
+      0.9554848160316473,
+      0.9653697872220534,
+      0.9586662606411194,
+      0.9609504410187196,
+      0.9589589246452038,
+      0.9592942118627423,
+      0.9542976774408632,
+      0.9682616320036432,
+      0.9539478447004884
+    ]
+  },
+  "development": {
+    "macro_f1": 0.9505934992223372,
+    "macro_f1_bootstrap_ci95": [
+      0.9405766462467476,
+      0.9605957570279235
+    ],
+    "accuracy": 0.9516666666666667,
+    "per_class_f1": {
+      "Budget": 0.9781132075471698,
+      "Mid-range": 0.9326103795507359,
+      "Premium": 0.9410569105691057
+    }
+  },
+  "provenance": {
+    "model_version": "model_v0.5",
+    "git_revision": "e7cc1cda242f35aeb9de01c1d97b1a59fb3ed066",
+    "seed": 42,
+    "model_config": {
+      "version": "0.5",
+      "description": "Two-model soft vote combining ordinal logistic and gradient boosting.",
+      "seed": 42,
+      "validation": {
+        "folds": 5,
+        "repeats": 3,
+        "n_jobs": 1
+      },
+      "pipeline": {
+        "categorical_strategy": "marginalize",
+        "repair_inconsistent_measurements": true,
+        "numeric_strategy": "geometric"
+      },
+      "ensemble": {
+        "type": "soft_vote",
+        "members": [
+          "ordinal_logit",
+          "grad_boost"
+        ],
+        "member_params": {
+          "ordinal_logit": {
+            "knots": 0,
+            "inter": false,
+            "alpha": 0.0001
+          },
+          "grad_boost": {
+            "n": 800,
+            "lr": 0.025,
+            "depth": 2,
+            "sub": 0.8
+          }
+        },
+        "weights": null
+      }
+    },
+    "model_config_sha256": "5102361eb88ede0bf08d234dad63ba08c7438e59a5719e3f94fad5c5c02b4678",
+    "data_sha256": {
+      "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+      "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+    },
+    "software": {
+      "python": "3.13.1",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  }
+}

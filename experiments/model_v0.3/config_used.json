@@ -1,0 +1,38 @@
+{
+  "version": "0.3",
+  "description": "K-nearest-neighbours trial using core and geometry features.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "mode",
+    "repair_inconsistent_measurements": false,
+    "numeric_strategy": "median"
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "knn"
+    ],
+    "member_params": {
+      "knn": {
+        "k": 15,
+        "cols": [
+          "lcarat",
+          "cut_o",
+          "color_o",
+          "clarity_o",
+          "depth",
+          "table",
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    "weights": null
+  }
+}
