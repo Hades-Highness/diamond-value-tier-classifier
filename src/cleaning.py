@@ -13,9 +13,11 @@ cross-validation split without leaking information.
 """
 from __future__ import annotations
 
+import csv
 import difflib
 import re
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -50,6 +52,8 @@ _CUT_SYNONYMS = {
     "verygd": "Very Good",
     "premium": "Premium", "prem": "Premium", "prm": "Premium",
     "ideal": "Ideal", "idl": "Ideal", "excellent": "Ideal", "ex": "Ideal",
+    # one-letter codes used in some inventories
+    "f": "Fair", "g": "Good", "p": "Premium", "i": "Ideal",
 }
 _COLOR_SYNONYMS = {c.lower(): c for c in CATEGORY_LEVELS["color"]}
 # letters beyond J (K..Z) are worse than anything in the data: clip to "J"
@@ -90,6 +94,7 @@ def canonical_header(name) -> str:
 def _key(value: str) -> str:
     """Normalise a raw category string to a lookup key."""
     s = str(value).strip().lower()
+    s = re.sub(r"\(.*?\)|\[.*?\]", "", s).strip()           # "D (colorless)" -> "d"
     s = re.sub(r"^(cut|colou?r|clarity)\s*[:=]?\s*", "", s)   # e.g. "color: G"
     return re.sub(r"[^a-z0-9]", "", s)
 
@@ -136,6 +141,8 @@ def normalize_category(series: pd.Series, col: str, stats: Counter) -> pd.Series
         if raw in canonical:
             return raw
         k = _key(raw)
+        if col == "cut":                   # 'G00D' typed with zeros
+            k = k.replace("0", "o")
         if k in syn:
             stats[f"{col}: re-spelled"] += 1
             return syn[k]
@@ -155,6 +162,39 @@ def normalize_category(series: pd.Series, col: str, stats: Counter) -> pd.Series
     uniques = pd.unique(series.astype(object))
     lookup = {u: norm_one(u) for u in uniques}
     return series.astype(object).map(lookup)
+
+
+# Jeweller's rule of thumb for round brilliants: carat ~ 0.0061 * x * y * z (mm).
+# A physical constant, not a fitted statistic; used only to recognise a whole column
+# written in another unit (grams, points), never to change individual values.
+_CARAT_PER_MM3 = 0.0061
+
+
+def _fix_column_units(out: pd.DataFrame, stats: Counter, min_rows: int = 20) -> None:
+    """Rescale a WHOLE column that is clearly in another unit (per file, label-free).
+
+    Single wrong cells are left to the plausibility range and the geometric repair;
+    this only fires when the column's median is off by a recognisable unit factor.
+    """
+    for c in ("x", "y", "z"):                          # centimetres instead of millimetres
+        v = out[c][out[c] > 0]
+        if len(v) >= min_rows and 0.15 <= v.median() <= 1.2:
+            out[c] = out[c] * 10
+            stats[f"{c}: column in cm -> mm"] += int(len(v))
+    v = out.carat[out.carat > 0]
+    if len(v) < min_rows:
+        return
+    if v.median() >= 15:                               # points (1 ct = 100 points)
+        out["carat"] = out.carat / 100
+        stats["carat: column in points -> ct"] += int(len(v))
+        return
+    vol = out.x * out.y * out.z
+    ok = (out.carat > 0) & (vol > 0)
+    if ok.sum() >= min_rows:
+        ratio = float((out.carat[ok] / vol[ok]).median() / _CARAT_PER_MM3)
+        if 0.14 <= ratio <= 0.28:                      # grams (1 ct = 0.2 g)
+            out["carat"] = out.carat / 0.2
+            stats["carat: column in grams -> ct"] += int(len(v))
 
 
 def standardize(df: pd.DataFrame, return_report: bool = False):
@@ -182,6 +222,8 @@ def standardize(df: pd.DataFrame, return_report: bool = False):
     for c in CATEGORY_LEVELS:
         out[c] = normalize_category(out[c], c, stats)
 
+    _fix_column_units(out, stats)
+
     # Fractions instead of percentages (e.g. depth 0.618 instead of 61.8)
     for c in ("depth", "table"):
         frac = out[c].between(0.30, 1.0, inclusive="both")
@@ -204,8 +246,116 @@ def standardize(df: pd.DataFrame, return_report: bool = False):
     return (out, stats) if return_report else out
 
 
+# ---------------------------------------------------------------------------
+# File reading: encoding, separator, header line and junk rows
+# ---------------------------------------------------------------------------
+_KNOWN_HEADERS = set([ID_COL, TARGET_COL] + FEATURE_COLS)
+_SEPARATORS = [",", ";", "\t", "|"]
+
+
+def _decode(data: bytes) -> tuple[str, str]:
+    """Bytes -> text. BOMs first (UTF-8/UTF-16), then strict UTF-8, then Windows-1252."""
+    if data.startswith(b"\xef\xbb\xbf"):
+        return data[3:].decode("utf-8", errors="replace"), "utf-8-sig"
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace"), "utf-16"
+    if data[:200].count(b"\x00") > 20:                 # UTF-16 without a BOM
+        enc = "utf-16-le" if data[1:2] == b"\x00" else "utf-16-be"
+        return data.decode(enc, errors="replace"), enc
+    try:
+        return data.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace"), "cp1252"
+
+
+def _split(line: str, sep: str) -> list[str]:
+    return next(csv.reader([line], delimiter=sep))
+
+
+def _sniff_separator(lines: list[str]) -> str:
+    """The separator that gives the most rows with the same (>= 5) number of fields."""
+    sample = [ln for ln in lines[:200] if ln.strip()][:100]
+    best, best_score = ",", -1.0
+    for sep in _SEPARATORS:
+        counts = Counter(len(_split(ln, sep)) for ln in sample)
+        width, n = counts.most_common(1)[0] if counts else (0, 0)
+        score = n / max(len(sample), 1) * (width >= 5) + 1e-3 * width
+        if score > best_score:
+            best, best_score = sep, score
+    return best
+
+
+def _find_header(lines: list[str], sep: str) -> int | None:
+    """Index of the first line (within the first 30) naming >= 4 known columns."""
+    for i, ln in enumerate(lines[:30]):
+        names = {canonical_header(c) for c in _split(ln, sep)}
+        if len(names & _KNOWN_HEADERS) >= 4:
+            return i
+    return None
+
+
+def _id_shape(v: str) -> str:
+    return re.sub(r"[a-z]", "a", re.sub(r"\d", "9", str(v).strip().lower()))
+
+
+def read_table(path, stats: Counter | None = None) -> pd.DataFrame:
+    """Read a CSV-like file as text, whatever its encoding, separator or junk lines."""
+    stats = Counter() if stats is None else stats
+    text, enc = _decode(Path(path).read_bytes())
+    if enc not in ("utf-8", "utf-8-sig"):
+        stats[f"file: decoded as {enc}"] += 1
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    sep = _sniff_separator(lines)
+    if sep != ",":
+        stats[f"file: separator {sep!r}"] += 1
+    h = _find_header(lines, sep)
+    if h is None:                                      # no header: assume the standard order
+        width = Counter(len(_split(ln, sep)) for ln in lines if ln.strip()).most_common(1)[0][0]
+        names = [ID_COL] + FEATURE_COLS + [TARGET_COL]
+        names = names[:width] if width >= len(FEATURE_COLS) + 1 else FEATURE_COLS[:width]
+        stats["file: no header line, standard column order assumed"] += 1
+        header, body = names, lines
+    else:
+        if h:
+            stats["file: lines before the header skipped"] += h
+        header, body = _split(lines[h], sep), lines[h + 1:]
+    width = len(header)
+    rows, too_long = [], 0
+    for fields in csv.reader([ln for ln in body if ln.strip()], delimiter=sep):
+        if len(fields) > width:
+            too_long += 1
+            fields = fields[:width]
+        rows.append(fields + [""] * (width - len(fields)))
+    if too_long:
+        stats["file: rows with extra fields truncated"] += too_long
+    raw = pd.DataFrame(rows, columns=[c.strip() for c in header], dtype=object)
+    raw = raw.apply(lambda s: s.str.strip())
+
+    # repeated header lines and non-record lines (titles, "Total: 1800", ",,,,,")
+    canon = [canonical_header(c) for c in raw.columns]
+    is_header = raw.apply(lambda r: sum(canonical_header(v) == c for v, c in zip(r, canon))
+                          >= max(4, width // 2), axis=1)
+    feat_cols = [c for c, k in zip(raw.columns, canon) if k in FEATURE_COLS]
+    empty = raw[feat_cols].apply(lambda s: s.str.lower().isin(MISSING_TOKENS)).all(axis=1) \
+        if feat_cols else pd.Series(False, index=raw.index)
+    id_col = next((c for c, k in zip(raw.columns, canon) if k == ID_COL), None)
+    if id_col is not None and len(raw):
+        shape = raw[id_col].map(_id_shape).mode().iloc[0]
+        junk = empty & (raw[id_col].map(_id_shape) != shape)
+    else:
+        junk = empty
+    drop = is_header | junk
+    if is_header.any():
+        stats["file: repeated header lines removed"] += int(is_header.sum())
+    if junk.any():
+        stats["file: empty/non-record lines removed"] += int(junk.sum())
+    return raw[~drop].reset_index(drop=True)
+
+
 def load_csv(path, return_report: bool = False):
     """Read every column as text first, so that messy values cannot break parsing."""
-    raw = pd.read_csv(path, dtype=str, keep_default_na=False, skipinitialspace=True,
-                      encoding_errors="replace")
-    return standardize(raw, return_report=return_report)
+    stats: Counter = Counter()
+    raw = read_table(path, stats)
+    out, fixes = standardize(raw, return_report=True)
+    stats.update(fixes)
+    return (out, stats) if return_report else out

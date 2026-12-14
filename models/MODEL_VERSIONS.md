@@ -27,6 +27,7 @@ rows.
 | `model_v0.5` | Ordinal/gradient-boosting soft vote | 0.958590 ± 0.005372 | 0.950593 | 0.951667 |
 | `model_v0.6` | Log-volume feature ablation | 0.959298 ± 0.004393 | 0.951486 | 0.952778 |
 | `model_v1.0` | **Final Synthesis Model** | **0.959558 ± 0.004262** | **0.950370** | **0.951667** |
+| `model_v1.1` | v1.0 + robust file reading (live challenge) | 0.959558 ± 0.004262 | 0.950370 | 0.951667 |
 
 Scores are reported to six decimal places from the recorded experiment index
 and per-version metrics. Cross-validation standard deviations describe
@@ -52,6 +53,7 @@ median imputation, mode grade filling, and no geometric repair.
 | `model_v0.5` | 17:31 | 17:39 | 0.9506 | 0.9106 | 0.7377 |
 | `model_v0.6` | 17:34 | 17:40 | 0.9515 | 0.9135 | 0.7401 |
 | `model_v1.0` | 17:37 | 17:41 | 0.9504 | 0.9120 | 0.7397 |
+| `model_v1.1` | 2026-12-14 07:28 | 2026-12-14 07:30 | 0.9504 | 0.9120 | 0.7397 |
 
 These are dated reruns, not replacements for the original model-selection
 history above. Full per-run fold scores, metrics, scenarios, seeds, and input
@@ -172,6 +174,61 @@ After model selection, the v1.0 deployment artifact is fitted on the combined
 the development metrics above. The corresponding manifest records the
 configuration and data hashes, software versions, training inputs, and
 prediction-file details.
+
+## `model_v1.1` — robust reading of messy input files
+
+**Hypothesis.** The live in-class file has "more challenging data quality". The
+v1.0 cell-level cleaning handles messy *values*, but a messy *file* could still
+break prediction: before this version, a semicolon- or tab-separated file was
+read as a single column (every feature missing, development Macro-F1 0.18), a
+UTF-16 file was decoded as garbage, title or "Total" lines became extra
+predicted rows, and a file combining these problems crashed.
+
+**Change.** Only the input reader (`src/cleaning.py`) changes; the estimator
+and every hyperparameter are those of v1.0.
+
+- Encoding: byte-order marks, UTF-16 without BOM, UTF-8, then Windows-1252.
+- Separator: comma, semicolon, tab or pipe, chosen as the one giving the most
+  rows with the same number (>= 5) of fields.
+- Header: the first line (within 30) naming at least four known columns; lines
+  above it are skipped. Without a header, the standard column order is assumed.
+- Repeated header lines and non-record lines (all features empty and an
+  identifier unlike the others, e.g. "Total rows: 1800") are removed.
+- Whole columns in another unit are rescaled per file: dimensions in cm (median
+  0.15–1.2), carat in points (median >= 15) or grams (carat / (0.0061·x·y·z)
+  between 0.14 and 0.28; 0.0061 is the jeweller's rule of thumb, a physical
+  constant, not a fitted statistic). Single wrong cells are still left to the
+  plausibility ranges and the geometric repair.
+- More grade spellings: bracketed notes ("D (colorless)"), zeros typed for the
+  letter O ("G00D"), one-letter cut codes.
+
+**Evidence.** The three course files parse to identical frames before and after
+the change, so CV (0.959558 ± 0.004262), development (0.950370) and the test
+predictions are identical to v1.0 (byte-for-byte equal prediction files). The new
+`tests/torture_test.py` rewrites development.csv in 26 file formats and scores
+each with the version fitted on train.csv only:
+
+| Scenario group | v1.1 development Macro-F1 |
+|---|---:|
+| Clean file | 0.9504 |
+| `;` + decimal commas, tab, pipe separators | 0.9504 |
+| UTF-8 BOM, UTF-16, Windows-1252 | 0.9504 |
+| Title line, repeated header, "Total" line | 0.9504 |
+| Headers with units, shuffled / extra columns, no `record_id` | 0.9504 |
+| Dimensions in cm, carat in points or grams | 0.9504 |
+| Messy grade spellings, cells with units, sentinels (999, -1, #N/A) | 0.9504 |
+| Everything combined | 0.9499 |
+| Whole `clarity` column absent | 0.8798 |
+
+25 of 26 scenarios stay within 0.003 of the clean score. The exception is a file
+without any clarity column: that information cannot be recovered from the other
+columns, and marginalising over the possible grades is already the appropriate
+treatment. The dated run is under `experiments/model_v1.1/torture_tests/`.
+
+**Decision.** Keep: same accuracy, much safer on messy files. A
+`.gitattributes` rule now keeps `data/raw/*.csv` byte-identical on checkout, so
+the recorded SHA-256 hashes also match on Windows, where `core.autocrlf` would
+otherwise rewrite line endings.
 
 ## Reproducibility and traceability
 

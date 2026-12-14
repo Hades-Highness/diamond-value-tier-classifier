@@ -1,0 +1,2 @@
+run_id,model_version,evaluated_at_utc,torture_test_directory,scenarios,scenarios_ok,clean_macro_f1,worst_macro_f1,model_config_sha256
+20261214T073057.443633Z,model_v1.1,2026-12-14T07:31:51.886335+00:00,experiments\model_v1.1\torture_tests\20261214T073057.443633Z,26,25,0.9503697651855996,0.8797677370878363,61d3606ec1714148da42251d37d24337b73808079cc581eac844b6a3e30e75dc
