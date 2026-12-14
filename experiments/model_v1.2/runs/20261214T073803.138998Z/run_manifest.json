@@ -1,0 +1,11 @@
+{
+  "run_id": "20261214T073803.138998Z",
+  "model_version": "model_v1.2",
+  "evaluated_at_utc": "2026-12-14T07:45:32.908993+00:00",
+  "experiment_directory": "experiments\\model_v1.2\\runs\\20261214T073803.138998Z",
+  "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  }
+}

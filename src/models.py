@@ -192,7 +192,17 @@ def build_model(name: str, n_jobs: int = 1, **params):
         return make_pipeline(_select(params.get("cols", CORE)), HistGradientBoostingClassifier(
             learning_rate=params.get("lr", 0.05), max_iter=params.get("n", 300),
             max_leaf_nodes=params.get("leaves", 15), l2_regularization=1.0,
-            random_state=SEED))
+            monotonic_cst=params.get("mono"), random_state=SEED))
+    if name == "mono_boost":
+        # Monotone ordinal boosting: Frank-Hall binary models P(tier > k), each a
+        # histogram gradient boosting constrained so that a larger carat or a better
+        # colour / clarity (and cut, if mono_cut) can never LOWER the predicted tier.
+        # Features: CORE = lcarat, cut_o, color_o, clarity_o, depth, table (grade
+        # codes increase with quality); depth and table are unconstrained.
+        mono = [1, 1 if params.get("mono_cut", True) else 0, 1, 1, 0, 0]
+        base = build_model("hist_grad_boost", n_jobs=n_jobs, cols=CORE, mono=mono,
+                           **{k: v for k, v in params.items() if k in ("lr", "n", "leaves")})
+        return OrdinalDecomposition(base)
     if name == "ordinal_decomp":           # Frank & Hall wrapper around a base model
         base = params.get("base", "grad_boost")
         return OrdinalDecomposition(build_model(base, n_jobs=n_jobs,
@@ -200,7 +210,12 @@ def build_model(name: str, n_jobs: int = 1, **params):
     if name in ("soft_vote", "stacking"):  # heterogeneous ensembles
         members = params.get("members", ["ordinal_logit", "svc_rbf", "grad_boost"])
         member_params = params.get("member_params", {})
-        est = [(m, build_model(m, n_jobs=n_jobs, **member_params.get(m, {}))) for m in members]
+        # a member's params may name the model to build ("model"), so one zoo model can
+        # appear under a descriptive member name (e.g. "mono" -> "mono_boost")
+        est = [(m, build_model(member_params.get(m, {}).get("model", m), n_jobs=n_jobs,
+                               **{k: v for k, v in member_params.get(m, {}).items()
+                                  if k != "model"}))
+               for m in members]
         if name == "soft_vote":
             return VotingClassifier(est, voting="soft", weights=params.get("weights"))
         return StackingClassifier(est, final_estimator=LogisticRegression(C=1.0, max_iter=5000),

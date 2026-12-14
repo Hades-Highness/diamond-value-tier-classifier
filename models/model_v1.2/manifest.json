@@ -1,0 +1,193 @@
+{
+  "model_version": "model_v1.2",
+  "git_revision": "abc4171f0ae8242fa5e40db8d1b239f2f45d78a3",
+  "seed": 42,
+  "model_config": {
+    "version": "1.2",
+    "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+    "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+    "seed": 42,
+    "validation": {
+      "folds": 5,
+      "repeats": 3,
+      "n_jobs": 1
+    },
+    "pipeline": {
+      "categorical_strategy": "marginalize",
+      "repair_inconsistent_measurements": true,
+      "numeric_strategy": "geometric"
+    },
+    "ensemble": {
+      "type": "soft_vote",
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "weights": null
+    }
+  },
+  "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0",
+    "final_test_features.csv": "6979c2c17aca0c4adb1dae59d55aa576c1f8f42e1c5d6b00119f1a642f388607"
+  },
+  "software": {
+    "python": "3.14.8",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "trained_at_utc": "2026-12-14T07:46:28.273708+00:00",
+  "training_rows": 7200,
+  "training_data": [
+    "train.csv",
+    "development.csv"
+  ],
+  "prediction_file": "submissions\\model_v1.2\\final_predictions.csv",
+  "prediction_rows": 1400,
+  "predicted_distribution": {
+    "Budget": 515,
+    "Mid-range": 506,
+    "Premium": 379
+  },
+  "evaluation_metrics": {
+    "model_version": "model_v1.2",
+    "run_id": "20261214T073803.138998Z",
+    "evaluated_at_utc": "2026-12-14T07:45:32.908993+00:00",
+    "training_rows": 5400,
+    "development_rows": 1800,
+    "cross_validation": {
+      "protocol": "5-fold stratified CV repeated 3 times",
+      "macro_f1_mean": 0.9609685646915387,
+      "macro_f1_std": 0.00446014953010523,
+      "accuracy_mean": 0.9621604938271605,
+      "fold_macro_f1": [
+        0.9627490954078567,
+        0.9702380747737562,
+        0.9553277271882356,
+        0.9604909400061876,
+        0.9575595838302856,
+        0.9559307696376965,
+        0.9598390757103298,
+        0.9670571497030682,
+        0.9626696749776671,
+        0.9596454439675274,
+        0.9627095467925683,
+        0.9566995183304954,
+        0.9565206949652564,
+        0.9669402018519202,
+        0.9601509732302288
+      ]
+    },
+    "development": {
+      "macro_f1": 0.9507081959882981,
+      "macro_f1_bootstrap_ci95": [
+        0.9409384710717108,
+        0.9609228231004447
+      ],
+      "accuracy": 0.9522222222222222,
+      "per_class_f1": {
+        "Budget": 0.9819277108433735,
+        "Mid-range": 0.9333333333333333,
+        "Premium": 0.9368635437881874
+      }
+    },
+    "provenance": {
+      "model_version": "model_v1.2",
+      "git_revision": "abc4171f0ae8242fa5e40db8d1b239f2f45d78a3",
+      "seed": 42,
+      "model_config": {
+        "version": "1.2",
+        "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+        "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+        "seed": 42,
+        "validation": {
+          "folds": 5,
+          "repeats": 3,
+          "n_jobs": 1
+        },
+        "pipeline": {
+          "categorical_strategy": "marginalize",
+          "repair_inconsistent_measurements": true,
+          "numeric_strategy": "geometric"
+        },
+        "ensemble": {
+          "type": "soft_vote",
+          "members": [
+            "ordinal_logit",
+            "grad_boost",
+            "extra_trees",
+            "mono"
+          ],
+          "member_params": {
+            "ordinal_logit": {
+              "knots": 0,
+              "inter": false,
+              "alpha": 0.0001
+            },
+            "grad_boost": {
+              "n": 800,
+              "lr": 0.025,
+              "depth": 2,
+              "sub": 0.8
+            },
+            "extra_trees": {
+              "n": 500,
+              "leaf": 4,
+              "mf": 1.0
+            },
+            "mono": {
+              "model": "mono_boost",
+              "mono_cut": false,
+              "lr": 0.03,
+              "n": 600
+            }
+          },
+          "weights": null
+        }
+      },
+      "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+      "data_sha256": {
+        "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+        "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+      },
+      "software": {
+        "python": "3.14.8",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit_learn": "1.10.0",
+        "joblib": "1.6.0"
+      }
+    }
+  }
+}

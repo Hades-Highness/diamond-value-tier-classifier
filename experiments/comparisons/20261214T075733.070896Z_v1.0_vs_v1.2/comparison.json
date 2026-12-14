@@ -1,0 +1,25 @@
+{
+  "version_a": "model_v1.0",
+  "version_b": "model_v1.2",
+  "evaluated_at_utc": "2026-12-14T07:50:25.426811+00:00",
+  "train_cv": {
+    "mean_a": 0.9595584642323177,
+    "mean_b": 0.9609685646915387,
+    "mean_difference_b_minus_a": 0.0014101004592209125,
+    "one_se_of_a": 0.001100406813068963,
+    "folds_b_better": 12,
+    "folds_equal": 0,
+    "folds": 15,
+    "paired_t_p": 0.07464452211045133
+  },
+  "all_labelled_cv": {
+    "mean_a": 0.9580848460237764,
+    "mean_b": 0.959647954806566,
+    "mean_difference_b_minus_a": 0.0015631087827893944,
+    "one_se_of_a": 0.0014088745702471317,
+    "folds_b_better": 12,
+    "folds_equal": 0,
+    "folds": 15,
+    "paired_t_p": 0.013409931259467359
+  }
+}
