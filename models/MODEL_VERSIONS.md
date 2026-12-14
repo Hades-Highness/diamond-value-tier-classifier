@@ -301,6 +301,39 @@ with the error analysis (remaining errors concentrate at the price boundaries
 and in rows with missing clarity), this indicates that the score is close to
 the limit of what these columns allow.
 
+### Training-data augmentation (not adopted)
+
+**Question.** Does augmenting the training data raise accuracy, or make the model
+more robust to messy files? Three variants of v1.2 were scored with
+`python -m src.augmentation_search` (run
+`experiments/augmentation_search/20261214T122544.355148Z/`). Augmented rows are
+generated inside `fit`, from the training part of each fold only, so validation
+folds and the development set never contribute. A no-augmentation run of the
+wrapper reproduced v1.2's development score exactly.
+
+Two rules were committed before running. **Accuracy:** the same rule as above.
+**Robustness:** the mean Macro-F1 over all damaged development files (the
+`src.stress_test` scenarios with seeds 0, 1, 2, plus three files with the whole
+cut, colour or clarity column removed) must be at least +0.005 above v1.2, the
+all-rows CV must not be significantly worse, and development Macro-F1 must be at
+most 0.002 lower.
+
+| Variant | CV all 7,200 rows (Δ, folds better, p) | Dev Macro-F1 | Damaged-file mean (Δ) | Decision |
+|---|---:|---:|---:|---|
+| v1.2 (reference) | 0.9596 | 0.9507 | 0.9353 | — |
+| A1: noise copy (table ±0.5, depth ±0.2, z recomputed) | 0.9583 (−0.0014, 6/15, p = 0.009) | 0.9511 | 0.9363 (+0.0010) | Reject: CV worse |
+| A2: SMOTE-style oversampling of Mid-range/Premium | 0.9591 (−0.0005, 5/15, p = 0.34) | 0.9492 | 0.9349 (−0.0005) | Reject: no gain |
+| A3: copy with grades blanked (p = 0.3) | 0.9563 (−0.0033, 2/15, p < 0.001) | 0.9474 | 0.9340 (−0.0013) | Reject: worse |
+
+**Conclusion.** v1.2 remains the default. The noise copy tracks the original rows
+too closely to add information. The classes are already fairly balanced, so
+oversampling has nothing to correct. Masking helps only where it was aimed (no
+clarity column 0.8797 → 0.8812, no colour column 0.9254 → 0.9284), but it hurts
+clean data. A likely reason: v1.2 already marginalises missing grades at
+prediction time, while masked training rows are filled with a single imputed
+grade, which adds noisy examples. The per-scenario scores are in
+`robustness_summary.csv`.
+
 ## Reproducibility and traceability
 
 For each version, `experiments/model_vX.Y/` contains the configuration used,
