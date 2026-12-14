@@ -57,8 +57,8 @@ python -m src.evaluate
 python -m src.run_experiments
 
 # Or evaluate selected versions without editing source files.
-$env:DIAMOND_MODEL_VERSION = "1.0"
-python -m src.run_experiments --versions 0.4 0.5 1.0
+$env:DIAMOND_MODEL_VERSION = "1.2"
+python -m src.run_experiments --versions 0.4 0.5 1.0 1.2
 
 # Stress-test the active model or every configured version.
 python -m src.stress_test
@@ -68,10 +68,14 @@ python -m src.stress_test --all
 # encodings, junk lines, headers with units, columns in other units, ...).
 python -m tests.torture_test
 
+# Paired comparison of two versions on identical CV folds (add --all-labelled for
+# 5x3 CV on train + development as well).
+python -m src.compare_versions 1.0 1.2 --all-labelled
+
 # Evaluate a specific saved version without editing source files.
 $env:DIAMOND_MODEL_VERSION = "0.1"
 python -m src.evaluate
-$env:DIAMOND_MODEL_VERSION = "1.0"
+$env:DIAMOND_MODEL_VERSION = "1.2"
 
 # After model selection, fit on train + development and write the test predictions.
 python -m src.train
@@ -96,7 +100,7 @@ points or grams). Every fix is listed in the `_quality.json` report.
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses `1.0`. Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
+project uses `1.2`. Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
 recorded baseline and intermediate experiments. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails

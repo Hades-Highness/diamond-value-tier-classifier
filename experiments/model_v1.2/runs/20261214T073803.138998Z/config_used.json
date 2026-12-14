@@ -1,0 +1,50 @@
+{
+  "version": "1.2",
+  "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+  "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric"
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "ordinal_logit",
+      "grad_boost",
+      "extra_trees",
+      "mono"
+    ],
+    "member_params": {
+      "ordinal_logit": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      },
+      "grad_boost": {
+        "n": 800,
+        "lr": 0.025,
+        "depth": 2,
+        "sub": 0.8
+      },
+      "extra_trees": {
+        "n": 500,
+        "leaf": 4,
+        "mf": 1.0
+      },
+      "mono": {
+        "model": "mono_boost",
+        "mono_cut": false,
+        "lr": 0.03,
+        "n": 600
+      }
+    },
+    "weights": null
+  }
+}
