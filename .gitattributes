@@ -1,0 +1,4 @@
+# Keep the course data byte-for-byte identical on every OS, so the SHA-256
+# hashes recorded in manifests and run histories match on Windows too
+# (core.autocrlf would otherwise rewrite LF as CRLF on checkout).
+data/raw/*.csv -text
