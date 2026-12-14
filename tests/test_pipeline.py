@@ -23,8 +23,8 @@ from src.ordinal import OrdinalLogisticRegression
 def test_active_model_version_is_explicit():
     from configs.config import MODEL_CONFIG, MODEL_CONFIG_PATH, MODEL_NAME, MODEL_VERSION
 
-    assert MODEL_VERSION == "1.0"
-    assert MODEL_NAME == "model_v1.0"
+    assert MODEL_VERSION == "1.2"
+    assert MODEL_NAME == "model_v1.2"
     assert MODEL_CONFIG_PATH.is_file()
     assert MODEL_CONFIG["version"] == MODEL_VERSION
 

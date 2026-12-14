@@ -28,6 +28,7 @@ rows.
 | `model_v0.6` | Log-volume feature ablation | 0.959298 ± 0.004393 | 0.951486 | 0.952778 |
 | `model_v1.0` | **Final Synthesis Model** | **0.959558 ± 0.004262** | **0.950370** | **0.951667** |
 | `model_v1.1` | v1.0 + robust file reading (live challenge) | 0.959558 ± 0.004262 | 0.950370 | 0.951667 |
+| `model_v1.2` | **v1.1 + monotone ordinal boosting (current default)** | **0.960969 ± 0.004460** | **0.950708** | **0.952222** |
 
 Scores are reported to six decimal places from the recorded experiment index
 and per-version metrics. Cross-validation standard deviations describe
@@ -54,6 +55,7 @@ median imputation, mode grade filling, and no geometric repair.
 | `model_v0.6` | 17:34 | 17:40 | 0.9515 | 0.9135 | 0.7401 |
 | `model_v1.0` | 17:37 | 17:41 | 0.9504 | 0.9120 | 0.7397 |
 | `model_v1.1` | 2026-12-14 07:28 | 2026-12-14 07:30 | 0.9504 | 0.9120 | 0.7397 |
+| `model_v1.2` | 2026-12-14 07:45 | 2026-12-14 07:48 | 0.9507 | 0.9108 | 0.7408 |
 
 These are dated reruns, not replacements for the original model-selection
 history above. Full per-run fold scores, metrics, scenarios, seeds, and input
@@ -229,6 +231,49 @@ treatment. The dated run is under `experiments/model_v1.1/torture_tests/`.
 `.gitattributes` rule now keeps `data/raw/*.csv` byte-identical on checkout, so
 the recorded SHA-256 hashes also match on Windows, where `core.autocrlf` would
 otherwise rewrite line endings.
+
+## `model_v1.2` — monotone ordinal boosting as a fourth member
+
+**Hypothesis.** Price can only rise with carat, colour and clarity at otherwise
+equal characteristics. A boosted model forced to respect this ordering should
+behave more sensibly near the $1,500 and $5,000 boundaries, where all remaining
+errors lie, and add a different view to the v1.0 ensemble.
+
+**Change.** A fourth soft-vote member, `mono_boost`: Frank–Hall ordinal
+decomposition (two binary models for P(tier > Budget) and P(tier > Mid-range))
+with histogram gradient boosting constrained to be non-decreasing in log-carat,
+colour and clarity; cut, depth and table are unconstrained. Settings: learning
+rate 0.03, 600 iterations, 15 leaves, the best of four settings by CV (cut
+constrained or not × two learning-rate/iteration pairs). The input reader and
+the other three members are those of v1.1.
+
+**Evidence.** Fold-level comparisons use identical CV splits
+(`python -m src.compare_versions 1.0 1.2 --all-labelled`, run
+`experiments/comparisons/20261214T075733.070896Z_v1.0_vs_v1.2/`):
+
+| Comparison with v1.0 | v1.0 | v1.2 | Difference | Folds v1.2 better | Paired p |
+|---|---:|---:|---:|---:|---:|
+| 5×3 CV on `train.csv` | 0.959558 | 0.960969 | +0.001410 | 12/15 | 0.075 |
+| 5×3 CV on train + development (7,200 rows) | 0.958085 | 0.959648 | +0.001563 | 12/15 | 0.013 |
+| Held-out development Macro-F1 | 0.950370 | 0.950708 | +0.000338 | — | — |
+
+Development accuracy 0.952222 (95% bootstrap CI for Macro-F1 0.940938–0.960923);
+per-class F1 Budget 0.9819, Mid-range 0.9333, Premium 0.9369; still no
+Budget↔Premium errors. Robustness is unchanged: worst stress-test score 0.9108
+(v1.0 0.9120) and 25/26 torture-test scenarios at the clean score. Six of the
+1,400 test predictions differ from v1.1 (Budget 515, Mid-range 506, Premium 379).
+On its own, monotone boosting was not better than ordinary boosting
+(0.9585 CV); its value is as an additional, differently constrained ensemble
+member.
+
+**Decision.** Adopt as the default version. The gain is small (about +0.15
+points) and on `train.csv` alone it is suggestive rather than significant
+(p = 0.075); on all 7,200 labelled rows the same comparison is significant
+(p = 0.013) and v1.2 is better on 12 of 15 folds in both settings, while it is
+never worse on development or under stress. The selection objective here is
+the highest expected Macro-F1, because additional accuracy is rewarded; under
+the "simplest model within one standard error" rule used for v1.0, v1.0 would
+remain the choice. Both are retained, so either can be submitted.
 
 ## Reproducibility and traceability
 

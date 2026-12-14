@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = Path(__file__).resolve().parent
-MODEL_VERSION = os.environ.get("DIAMOND_MODEL_VERSION", "1.0")
+MODEL_VERSION = os.environ.get("DIAMOND_MODEL_VERSION", "1.2")
 MODEL_NAME = f"model_v{MODEL_VERSION}"
 MODEL_CONFIG_PATH = CONFIG_DIR / f"{MODEL_NAME}.json"
 
