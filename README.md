@@ -24,6 +24,8 @@ predicting diamond value tiers from their recorded characteristics.
   data hashes for every evaluation run.
 - `experiments/stress_test_history.csv` indexes dated stress-test runs across
   model versions.
+- `experiments/model_vX.Y/torture_tests/` contains dated messy-file runs (26
+  file-format scenarios), indexed in `experiments/torture_test_history.csv`.
 - `models/model_vX.Y/` contains the fitted model and provenance manifest.
 - `submissions/model_vX.Y/` contains the predictions created by that version.
 - `reports/` contains the team declaration and final presentation deliverables.
@@ -62,6 +64,10 @@ python -m src.run_experiments --versions 0.4 0.5 1.0
 python -m src.stress_test
 python -m src.stress_test --all
 
+# Messy-file torture test of the active version (26 file formats: separators,
+# encodings, junk lines, headers with units, columns in other units, ...).
+python -m tests.torture_test
+
 # Evaluate a specific saved version without editing source files.
 $env:DIAMOND_MODEL_VERSION = "0.1"
 python -m src.evaluate
@@ -81,10 +87,16 @@ result is not an independent development score.
 The submission CSV has exactly `record_id,predicted_label`, one row per test
 record, with labels `Budget`, `Mid-range`, or `Premium`.
 
+From `model_v1.1`, input files may be messy: comma, semicolon, tab or pipe
+separators; UTF-8, UTF-16 or Windows encodings; title lines above the header,
+repeated header lines and "Total" lines; headers with units (`Carat (ct)`,
+`Length (mm)`); and whole columns in other units (dimensions in cm, carat in
+points or grams). Every fix is listed in the `_quality.json` report.
+
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses `1.0`. Set it to `0.1` through `0.6` or `1.0` to reproduce the
+project uses `1.0`. Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
 recorded baseline and intermediate experiments. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails
