@@ -275,6 +275,32 @@ the highest expected Macro-F1, because additional accuracy is rewarded; under
 the "simplest model within one standard error" rule used for v1.0, v1.0 would
 remain the choice. Both are retained, so either can be submitted.
 
+## Trials after `model_v1.2` (not adopted)
+
+**Question.** Can any further variation of the v1.2 ensemble raise accuracy?
+Five candidates were scored on the same folds as the recorded v1.2 runs with
+`python -m src.candidate_search` (run
+`experiments/candidate_search/20261214T081316.937025Z/`). The adoption rule was
+committed before running: on all 7,200 labelled rows the gain must exceed one
+standard error of v1.2 (0.0014) with paired p < 0.05, and development Macro-F1
+must not be lower. A reference run of v1.2 itself (C0) reproduced the recorded
+scores exactly, confirming identical folds.
+
+| Candidate | CV train (Δ vs v1.2) | CV all 7,200 rows (Δ, folds better, p) | Dev Macro-F1 | Decision |
+|---|---:|---:|---:|---|
+| C1: + calibrated RBF SVM | 0.9605 (−0.0005) | 0.9577 (−0.0019, 4/15, p = 0.023) | 0.9509 | Reject: worse |
+| C2: + random forest | 0.9592 (−0.0018) | 0.9577 (−0.0020, 1/15, p < 0.001) | 0.9490 | Reject: worse |
+| C3: log-volume in extra-trees | 0.9609 (−0.0000) | 0.9598 (+0.0002, 4/15, p = 0.21) | 0.9506 | Reject: no gain |
+| C4: carat × grade interactions in GB | 0.9607 (−0.0002) | 0.9592 (−0.0005, 4/15, p = 0.14) | 0.9501 | Reject: no gain |
+| C5: monotone member with 31 leaves | 0.9603 (−0.0007) | 0.9595 (−0.0001, 4/15, p = 0.67) | 0.9490 | Reject: no gain |
+
+**Conclusion.** v1.2 remains the default. Adding more members of a kind already
+present (a second forest, an SVM similar to the smooth ordinal model) dilutes
+the ensemble, and extra features or capacity give nothing measurable. Together
+with the error analysis (remaining errors concentrate at the price boundaries
+and in rows with missing clarity), this indicates that the score is close to
+the limit of what these columns allow.
+
 ## Reproducibility and traceability
 
 For each version, `experiments/model_vX.Y/` contains the configuration used,

@@ -1,0 +1,315 @@
+{
+  "run_id": "20261214T081316.937025Z",
+  "evaluated_at_utc": "2026-12-14T08:20:54.796252+00:00",
+  "reference": {
+    "version": "model_v1.2",
+    "cv_train": 0.9609685646915387,
+    "cv_all": 0.959647954806566,
+    "one_se_all": 0.0011302404088698746,
+    "dev_macro_f1": 0.9507081959882981,
+    "all_rows_comparison": "20261214T075733.070896Z_v1.0_vs_v1.2"
+  },
+  "rule": "gain on all 7,200 rows > 1 SE of v1.2 and paired p < 0.05 and development Macro-F1 not lower than v1.2",
+  "candidates": {
+    "C0_reference": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "description": "v1.2 unchanged: checks that the folds reproduce the recorded v1.2 scores (not a candidate)"
+    },
+    "C1_svm": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono",
+        "svc"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        },
+        "svc": {
+          "model": "svc_rbf",
+          "C": 30,
+          "gamma": 0.1
+        }
+      },
+      "description": "v1.2 + calibrated RBF SVM (C=30, gamma=0.1) as a fifth member"
+    },
+    "C2_rf": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono",
+        "rf"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        },
+        "rf": {
+          "model": "random_forest",
+          "n": 500,
+          "leaf": 2,
+          "mf": 1.0
+        }
+      },
+      "description": "v1.2 + random forest (min leaf 2, all features) as a fifth member"
+    },
+    "C3_et_lvol": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0,
+          "cols": [
+            "lcarat",
+            "cut_o",
+            "color_o",
+            "clarity_o",
+            "depth",
+            "table",
+            "x",
+            "y",
+            "z",
+            "lvol"
+          ]
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "description": "v1.2 with log-volume added to the extra-trees view (as v0.6)"
+    },
+    "C4_gb_interactions": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8,
+          "cols": [
+            "lcarat",
+            "cut_o",
+            "color_o",
+            "clarity_o",
+            "depth",
+            "table",
+            "lcarat_x_color",
+            "lcarat_x_clarity"
+          ]
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "description": "v1.2 with carat x colour and carat x clarity interactions in the gradient-boosting view"
+    },
+    "C5_mono_leaves31": {
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600,
+          "leaves": 31
+        }
+      },
+      "description": "v1.2 with a higher-capacity monotone member (31 leaves)"
+    }
+  },
+  "model_version": "model_v1.2",
+  "git_revision": "8929dda1d4d05b369e32c7c53aa8650d45650ca0",
+  "seed": 42,
+  "model_config": {
+    "version": "1.2",
+    "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+    "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+    "seed": 42,
+    "validation": {
+      "folds": 5,
+      "repeats": 3,
+      "n_jobs": 1
+    },
+    "pipeline": {
+      "categorical_strategy": "marginalize",
+      "repair_inconsistent_measurements": true,
+      "numeric_strategy": "geometric"
+    },
+    "ensemble": {
+      "type": "soft_vote",
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "weights": null
+    }
+  },
+  "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  },
+  "software": {
+    "python": "3.14.8",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  }
+}
