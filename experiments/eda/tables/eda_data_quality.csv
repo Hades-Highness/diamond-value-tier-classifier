@@ -1,0 +1,4 @@
+split,impossible values (0 or out of range),inconsistent measurements repaired,detail
+train,6,5,carat=1; z=3; depth=1
+development,1,2,depth=2
+test,0,3,x=1; z=1; depth=1
