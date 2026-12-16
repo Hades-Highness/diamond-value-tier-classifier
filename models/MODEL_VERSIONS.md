@@ -368,6 +368,42 @@ exactly.
 
 Equal averaging is the more reliable choice.
 
+## Final release `v2.0-final` (`model_v1.2`, unchanged)
+
+`v2.0-final` packages `model_v1.2` as the final model; no model, feature,
+preprocessing or setting changes. It is a release, not a new version, so it
+has no new configuration or evaluation record.
+
+**Why `model_v1.2` is final.** It is the consolidation of the v1.x line: the
+v1.0 ensemble (ordinal logit, gradient boosting, extra-trees), v1.1's robust
+reading of messy files, and v1.2's monotone ordinal boosting member. It has the
+highest CV Macro-F1 of all versions (0.960969 on `train.csv`; 0.959648 on all
+7,200 rows, ahead of v1.1 with paired p = 0.013) and is never worse on the
+development set (0.950708) or under stress. Every candidate tried after it (a
+fifth member, new features, training-data augmentation, stacking, learned
+weights and class bias) failed the adoption rule fixed before running.
+
+**Release contents.**
+
+- `configs/config.py` names `FINAL_MODEL_VERSION = "1.2"` and uses it as the
+  default; earlier versions can still be selected to reproduce the record.
+- `final_predictions.csv` in the repository root is a copy of
+  `submissions/model_v1.2/final_predictions.csv`.
+- `reports/` holds the team details and the presentation deck.
+- `requirements.txt` pins the exact package versions recorded in the manifests
+  (Python 3.14.8), and `src/eda.py` with its outputs in `experiments/eda/`
+  documents the exploratory data analysis behind the design.
+
+**Release check (2026-12-16).** In a clean copy of this branch,
+`python -m src.train` refitted `model_v1.2` on train + development and wrote
+predictions byte-for-byte identical to the committed
+`submissions/model_v1.2/final_predictions.csv` (Budget 515, Mid-range 506,
+Premium 379). `python -m tests.test_pipeline` passed all checks, and
+`python -m tests.torture_test` gave 25 of 26 file scenarios at full score; the
+exception is a file without a clarity column (Macro-F1 0.880), as recorded on
+2026-12-14. The check ran outside the repository, so no recorded result,
+artifact or timestamp was changed.
+
 ## Reproducibility and traceability
 
 For each version, `experiments/model_vX.Y/` contains the configuration used,

@@ -1,0 +1,4 @@
+grade,cv_accuracy_from_numerics,majority_baseline
+cut,0.798,0.399
+color,0.231,0.209
+clarity,0.287,0.243

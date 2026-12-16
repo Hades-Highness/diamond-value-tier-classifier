@@ -1,0 +1,4 @@
+split,rows,Budget,Mid-range,Premium
+train,5400,2001 (37.1%),1924 (35.6%),1475 (27.3%)
+development,1800,667 (37.1%),642 (35.7%),491 (27.3%)
+test,1400,,,
