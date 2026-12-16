@@ -7,7 +7,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = Path(__file__).resolve().parent
-MODEL_VERSION = os.environ.get("DIAMOND_MODEL_VERSION", "1.2")
+# Final release v2.0-final: model_v1.2 is the selected, frozen final model.
+# DIAMOND_MODEL_VERSION may still select an earlier version to reproduce the record.
+FINAL_MODEL_VERSION = "1.2"
+MODEL_VERSION = os.environ.get("DIAMOND_MODEL_VERSION", FINAL_MODEL_VERSION)
 MODEL_NAME = f"model_v{MODEL_VERSION}"
 MODEL_CONFIG_PATH = CONFIG_DIR / f"{MODEL_NAME}.json"
 

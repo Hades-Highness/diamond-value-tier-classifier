@@ -4,6 +4,41 @@ This repository contains our final group project for a university Machine
 Learning course. It explores traditional machine-learning methods for
 predicting diamond value tiers from their recorded characteristics.
 
+## Final release: v2.0-final
+
+**v2.0-final is the release of `model_v1.2`; the model itself is unchanged.**
+`model_v1.2` already combines everything kept from the v1.x line (v1.0's
+ensemble, v1.1's robust file reading, v1.2's monotone member), and every idea
+tried after it failed the adoption rule fixed before running (see
+`models/MODEL_VERSIONS.md`).
+
+| | |
+|---|---|
+| Final model | soft vote of ordinal logit (own implementation), gradient boosting, extra-trees and monotone ordinal boosting, behind physics-based repair, imputation and grade marginalisation |
+| CV Macro-F1, 5×3 on `train.csv` | 0.961 (0.960969 ± 0.004460) |
+| CV Macro-F1, 5×3 on all 7,200 labelled rows | 0.960 (0.959648) |
+| Held-out development Macro-F1 / accuracy | 0.951 (95% CI 0.941–0.961) / 95.2% |
+| Budget ↔ Premium confusions on development | 0 |
+| Final predictions | `final_predictions.csv` (1,400 rows: Budget 515, Mid-range 506, Premium 379) |
+
+`final_predictions.csv` in the repository root is a copy of
+`submissions/model_v1.2/final_predictions.csv`, the official submission.
+
+Reproduce and check the release:
+
+```powershell
+pip install -r requirements.txt
+python -m tests.test_pipeline           # quick self-checks
+python -m src.train                      # refit on train + development; rewrites submissions/model_v1.2/
+python -m tests.torture_test             # 26 messy file formats
+```
+
+On the day of the live challenge:
+
+```powershell
+python -m src.predict --input path\to\live.csv --output live_predictions.csv
+```
+
 ## Project layout
 
 - `configs/config.py` selects the active model version and central project paths.
@@ -13,6 +48,9 @@ predicting diamond value tiers from their recorded characteristics.
   specification, estimator inputs, results, limitations, and changes from its
   parent version.
 - `data/raw/` contains the three course-provided CSV files; keep them unchanged.
+- `src/eda.py` is the exploratory data analysis; its tables and figures are in
+  `experiments/eda/` (missing values, correlations, the clarity Simpson's paradox,
+  the physical relations between weight and dimensions).
 - `src/` contains data cleaning, geometric repair, features, estimators,
   evaluation, training, and prediction code.
 - `experiments/model_vX.Y/` contains the latest evaluation outputs for that
@@ -28,11 +66,13 @@ predicting diamond value tiers from their recorded characteristics.
   file-format scenarios), indexed in `experiments/torture_test_history.csv`.
 - `models/model_vX.Y/` contains the fitted model and provenance manifest.
 - `submissions/model_vX.Y/` contains the predictions created by that version.
+- `final_predictions.csv` is the official submission (copy of `submissions/model_v1.2/`).
 - `reports/` contains the team details (`team.json`) and the presentation deck (`presentation.pptx`, `presentation.pdf`).
 
 ## Environment
 
-Python 3.13 is the project runtime. Create a local environment; do not include
+Python 3.14 (tested with 3.14.8) is the project runtime; `requirements.txt` pins
+the exact package versions recorded in the model manifests. Create a local environment; do not include
 the `.venv/` directory in the project archive or repository.
 
 ```powershell
@@ -46,6 +86,9 @@ python -m pip install -r requirements.txt
 Run commands from this project root.
 
 ```powershell
+# Exploratory data analysis: tables and figures in experiments/eda/
+python -m src.eda
+
 # Focused pipeline checks
 python -m tests.test_pipeline
 
@@ -100,7 +143,7 @@ points or grams). Every fix is listed in the `_quality.json` report.
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses `1.2`. Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
+project uses the final model, `1.2` (`FINAL_MODEL_VERSION` in `configs/config.py`). Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
 recorded baseline and intermediate experiments. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails

@@ -1,0 +1,10 @@
+,spearman_with_tier,mean_within_carat_decile
+carat,0.914,
+cut,-0.095,0.081
+color,-0.172,0.171
+clarity,-0.205,0.352
+depth,0.014,
+table,0.142,
+x,0.913,
+y,0.914,
+z,0.909,
