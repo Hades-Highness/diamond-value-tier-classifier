@@ -1,0 +1,93 @@
+{
+  "run_id": "20261214T122544.355148Z",
+  "evaluated_at_utc": "2026-12-14T12:32:55.638127+00:00",
+  "reference": {
+    "version": "model_v1.2",
+    "cv_train": 0.9609685646915387,
+    "cv_all": 0.959647954806566,
+    "one_se_all": 0.0011302404088698746,
+    "dev_macro_f1": 0.9507081959882981,
+    "damaged_mean_f1": 0.9353335610607317,
+    "all_rows_comparison": "20261214T075733.070896Z_v1.0_vs_v1.2"
+  },
+  "rules": {
+    "accuracy": "all-rows gain > 1 SE of v1.2 and paired p < 0.05 and development Macro-F1 not lower than v1.2",
+    "robustness": "damaged mean Macro-F1 >= v1.2 + 0.005 and all-rows CV not significantly worse and development Macro-F1 >= v1.2 - 0.002"
+  },
+  "variants": {
+    "A1_jitter": "extra noisy copy: table + N(0,0.5), depth + N(0,0.2), z recomputed",
+    "A2_smote": "SMOTE-style oversampling of Mid-range and Premium to the Budget count",
+    "A3_masking": "extra copy with cut/colour/clarity each blanked with p=0.3 (>=1 per row)"
+  },
+  "stress_seeds": [
+    0,
+    1,
+    2
+  ],
+  "model_version": "model_v1.2",
+  "git_revision": "9030168ebdd28d9753110ade900b497ac27773a1",
+  "seed": 42,
+  "model_config": {
+    "version": "1.2",
+    "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+    "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+    "seed": 42,
+    "validation": {
+      "folds": 5,
+      "repeats": 3,
+      "n_jobs": 1
+    },
+    "pipeline": {
+      "categorical_strategy": "marginalize",
+      "repair_inconsistent_measurements": true,
+      "numeric_strategy": "geometric"
+    },
+    "ensemble": {
+      "type": "soft_vote",
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "weights": null
+    }
+  },
+  "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  },
+  "software": {
+    "python": "3.14.8",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  }
+}
