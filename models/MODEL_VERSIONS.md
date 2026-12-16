@@ -334,6 +334,40 @@ prediction time, while masked training rows are filled with a single imputed
 grade, which adds noisy examples. The per-scenario scores are in
 `robustness_summary.csv`.
 
+### Learned combination and decision rules (not adopted)
+
+**Question.** v1.2 averages its four members equally and predicts the most probable
+tier. Does learning how to combine them, or shifting the decision towards some tiers,
+raise Macro-F1? Four variants were scored with `python -m src.combination_search`
+(run `experiments/combination_search/20261214T125418.151599Z/`) under the same
+adoption rule as above, which was fixed before running.
+
+The method is nested, so nothing leaks. In every outer fold (the same 5×3 folds as
+v1.2), the combination is learned only from out-of-fold member probabilities, made by
+an inner 5-fold CV on that fold's training part. The members are then refitted on the
+whole training part and scored on the outer validation fold. The equal-weight
+reference (B0) reproduced every recorded v1.2 fold score and the development score
+exactly.
+
+| Variant | CV all 7,200 rows (Δ, folds better, p) | Dev Macro-F1 | Decision |
+|---|---:|---:|---|
+| B0: equal average (= v1.2) | 0.9596 | 0.9507 | reference |
+| B1: member weights minimising log-loss | 0.9580 (−0.0017, 5/15, p = 0.038) | 0.9482 | Reject: worse |
+| B2: logistic-regression stacking | 0.9600 (+0.0003, 8/15, p = 0.71) | 0.9543 | Reject: no CV gain |
+| B3: class multipliers tuned for Macro-F1 | 0.9587 (−0.0010, 3/15, p = 0.041) | 0.9510 | Reject: worse |
+| B4: weights + class multipliers | 0.9581 (−0.0016, 5/15, p = 0.043) | 0.9495 | Reject: worse |
+
+**Conclusion.** v1.2 remains the default.
+- The learned weights put about 70 % on the monotone member and 0 % on gradient
+  boosting, but this overfits the inner folds.
+- The tuned class multipliers vary widely from fold to fold (Mid-range 0.72–1.02,
+  Premium 0.74–1.32). There is no stable shift for them to learn.
+- Stacking's higher development score (0.9543) is not supported by cross-validation
+  (+0.0003, p = 0.71). It is within the ±0.01 sampling noise of an 1,800-row set, so
+  adopting it on that basis would amount to tuning on the development set.
+
+Equal averaging is the more reliable choice.
+
 ## Reproducibility and traceability
 
 For each version, `experiments/model_vX.Y/` contains the configuration used,

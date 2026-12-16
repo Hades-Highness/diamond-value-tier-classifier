@@ -1,0 +1,348 @@
+{
+  "run_id": "20261214T125418.151599Z",
+  "evaluated_at_utc": "2026-12-14T13:06:22.354039+00:00",
+  "reference": {
+    "version": "model_v1.2",
+    "cv_train": 0.9609685646915387,
+    "cv_all": 0.959647954806566,
+    "one_se_all": 0.0011302404088698746,
+    "dev_macro_f1": 0.9507081959882981,
+    "all_rows_comparison": "20261214T075733.070896Z_v1.0_vs_v1.2"
+  },
+  "rule": "all-rows gain > 1 SE of v1.2 and paired p < 0.05 and development Macro-F1 not lower than v1.2",
+  "members": [
+    "ordinal_logit",
+    "grad_boost",
+    "extra_trees",
+    "mono"
+  ],
+  "bias_grid": [
+    0.7,
+    1.4,
+    0.02
+  ],
+  "learned_on_train_for_development": {
+    "weights": [
+      0.1395,
+      0.0,
+      0.1147,
+      0.7458
+    ],
+    "bias_B3": [
+      0.78,
+      0.76
+    ],
+    "bias_B4": [
+      1.08,
+      1.18
+    ]
+  },
+  "learned_per_fold_all_rows": [
+    {
+      "weights": [
+        0.1378,
+        0.0,
+        0.1431,
+        0.7191
+      ],
+      "bias_B3": [
+        0.88,
+        1.14
+      ],
+      "bias_B4": [
+        1.2,
+        1.38
+      ]
+    },
+    {
+      "weights": [
+        0.1324,
+        0.0,
+        0.1437,
+        0.7239
+      ],
+      "bias_B3": [
+        0.8,
+        0.74
+      ],
+      "bias_B4": [
+        0.84,
+        1.22
+      ]
+    },
+    {
+      "weights": [
+        0.1533,
+        0.0,
+        0.1581,
+        0.6886
+      ],
+      "bias_B3": [
+        1.02,
+        1.2
+      ],
+      "bias_B4": [
+        0.92,
+        1.26
+      ]
+    },
+    {
+      "weights": [
+        0.1466,
+        0.0,
+        0.2496,
+        0.6038
+      ],
+      "bias_B3": [
+        0.88,
+        0.96
+      ],
+      "bias_B4": [
+        0.74,
+        1.16
+      ]
+    },
+    {
+      "weights": [
+        0.1318,
+        0.0,
+        0.2163,
+        0.6519
+      ],
+      "bias_B3": [
+        0.72,
+        1.12
+      ],
+      "bias_B4": [
+        1.06,
+        0.92
+      ]
+    },
+    {
+      "weights": [
+        0.1366,
+        0.0,
+        0.1128,
+        0.7506
+      ],
+      "bias_B3": [
+        0.88,
+        1.0
+      ],
+      "bias_B4": [
+        1.14,
+        1.36
+      ]
+    },
+    {
+      "weights": [
+        0.063,
+        0.0,
+        0.1468,
+        0.7902
+      ],
+      "bias_B3": [
+        0.8,
+        0.74
+      ],
+      "bias_B4": [
+        0.86,
+        0.8
+      ]
+    },
+    {
+      "weights": [
+        0.1711,
+        0.0,
+        0.0921,
+        0.7368
+      ],
+      "bias_B3": [
+        0.82,
+        0.98
+      ],
+      "bias_B4": [
+        0.76,
+        0.74
+      ]
+    },
+    {
+      "weights": [
+        0.1428,
+        0.0,
+        0.1157,
+        0.7415
+      ],
+      "bias_B3": [
+        0.82,
+        0.98
+      ],
+      "bias_B4": [
+        0.82,
+        0.86
+      ]
+    },
+    {
+      "weights": [
+        0.1593,
+        0.0,
+        0.1822,
+        0.6585
+      ],
+      "bias_B3": [
+        1.02,
+        1.14
+      ],
+      "bias_B4": [
+        1.02,
+        1.12
+      ]
+    },
+    {
+      "weights": [
+        0.0803,
+        0.0,
+        0.2078,
+        0.7119
+      ],
+      "bias_B3": [
+        0.92,
+        0.82
+      ],
+      "bias_B4": [
+        1.1,
+        0.8
+      ]
+    },
+    {
+      "weights": [
+        0.1471,
+        0.0,
+        0.1295,
+        0.7234
+      ],
+      "bias_B3": [
+        0.88,
+        1.02
+      ],
+      "bias_B4": [
+        0.94,
+        1.18
+      ]
+    },
+    {
+      "weights": [
+        0.2024,
+        0.0,
+        0.1328,
+        0.6648
+      ],
+      "bias_B3": [
+        0.84,
+        1.14
+      ],
+      "bias_B4": [
+        0.96,
+        1.06
+      ]
+    },
+    {
+      "weights": [
+        0.1916,
+        0.0,
+        0.1837,
+        0.6247
+      ],
+      "bias_B3": [
+        0.92,
+        1.32
+      ],
+      "bias_B4": [
+        0.96,
+        1.06
+      ]
+    },
+    {
+      "weights": [
+        0.1879,
+        0.0,
+        0.0,
+        0.8121
+      ],
+      "bias_B3": [
+        0.8,
+        1.08
+      ],
+      "bias_B4": [
+        0.7,
+        1.08
+      ]
+    }
+  ],
+  "model_version": "model_v1.2",
+  "git_revision": "d09b08122c77d0b14fc85d041b49ae14f0b53ffc",
+  "seed": 42,
+  "model_config": {
+    "version": "1.2",
+    "description": "v1.1 plus a monotone ordinal boosting member: highest cross-validated score of the explored ensembles.",
+    "changelog_from_previous": "Adds a fourth soft-vote member, monotone ordinal boosting: Frank-Hall binary histogram gradient boosting models constrained so that a larger carat or a better colour or clarity can never lower the predicted tier (cut unconstrained; lr 0.03, 600 iterations, 15 leaves, the best of four settings by CV). Input reader and the other three members are unchanged from v1.1.",
+    "seed": 42,
+    "validation": {
+      "folds": 5,
+      "repeats": 3,
+      "n_jobs": 1
+    },
+    "pipeline": {
+      "categorical_strategy": "marginalize",
+      "repair_inconsistent_measurements": true,
+      "numeric_strategy": "geometric"
+    },
+    "ensemble": {
+      "type": "soft_vote",
+      "members": [
+        "ordinal_logit",
+        "grad_boost",
+        "extra_trees",
+        "mono"
+      ],
+      "member_params": {
+        "ordinal_logit": {
+          "knots": 0,
+          "inter": false,
+          "alpha": 0.0001
+        },
+        "grad_boost": {
+          "n": 800,
+          "lr": 0.025,
+          "depth": 2,
+          "sub": 0.8
+        },
+        "extra_trees": {
+          "n": 500,
+          "leaf": 4,
+          "mf": 1.0
+        },
+        "mono": {
+          "model": "mono_boost",
+          "mono_cut": false,
+          "lr": 0.03,
+          "n": 600
+        }
+      },
+      "weights": null
+    }
+  },
+  "model_config_sha256": "7500cd593e066823e97f3936012d89b8b4cbf9c22aa59c711f6f6a57a9fc480e",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  },
+  "software": {
+    "python": "3.14.8",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  }
+}
