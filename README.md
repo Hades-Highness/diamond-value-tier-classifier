@@ -28,7 +28,7 @@ predicting diamond value tiers from their recorded characteristics.
   file-format scenarios), indexed in `experiments/torture_test_history.csv`.
 - `models/model_vX.Y/` contains the fitted model and provenance manifest.
 - `submissions/model_vX.Y/` contains the predictions created by that version.
-- `reports/` contains the team declaration and final presentation deliverables.
+- `reports/` contains the team details (`team.json`) and notes on the report and slides.
 
 ## Environment
 
@@ -130,7 +130,6 @@ labels, and `record_id` as a feature are not used.
 
 ## Submission and team details
 
-Fill in the two real team members and their actual contributions in
-`reports/team.json` before preparing the final report and presentation. The
-existing PDFs from the source project are intentionally not copied because
-they contain four member placeholders and unverified team declarations.
+`reports/team.json` lists the team (Nova Team) and its two members. Fill in each member's actual contribution before preparing the
+final report and presentation. The existing PDFs from the source project are
+intentionally not copied because they contain four member placeholders.
