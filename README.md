@@ -48,6 +48,9 @@ python -m src.predict --input path\to\live.csv --output live_predictions.csv
   specification, estimator inputs, results, limitations, and changes from its
   parent version.
 - `data/raw/` contains the three course-provided CSV files; keep them unchanged.
+- `src/eda.py` is the exploratory data analysis; its tables and figures are in
+  `experiments/eda/` (missing values, correlations, the clarity Simpson's paradox,
+  the physical relations between weight and dimensions).
 - `src/` contains data cleaning, geometric repair, features, estimators,
   evaluation, training, and prediction code.
 - `experiments/model_vX.Y/` contains the latest evaluation outputs for that
@@ -68,7 +71,8 @@ python -m src.predict --input path\to\live.csv --output live_predictions.csv
 
 ## Environment
 
-Python 3.13 is the project runtime. Create a local environment; do not include
+Python 3.14 (tested with 3.14.8) is the project runtime; `requirements.txt` pins
+the exact package versions recorded in the model manifests. Create a local environment; do not include
 the `.venv/` directory in the project archive or repository.
 
 ```powershell
@@ -82,6 +86,9 @@ python -m pip install -r requirements.txt
 Run commands from this project root.
 
 ```powershell
+# Exploratory data analysis: tables and figures in experiments/eda/
+python -m src.eda
+
 # Focused pipeline checks
 python -m tests.test_pipeline
 

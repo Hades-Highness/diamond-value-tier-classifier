@@ -390,6 +390,9 @@ weights and class bias) failed the adoption rule fixed before running.
 - `final_predictions.csv` in the repository root is a copy of
   `submissions/model_v1.2/final_predictions.csv`.
 - `reports/` holds the team details and the presentation deck.
+- `requirements.txt` pins the exact package versions recorded in the manifests
+  (Python 3.14.8), and `src/eda.py` with its outputs in `experiments/eda/`
+  documents the exploratory data analysis behind the design.
 
 **Release check (2026-12-16).** In a clean copy of this branch,
 `python -m src.train` refitted `model_v1.2` on train + development and wrote
