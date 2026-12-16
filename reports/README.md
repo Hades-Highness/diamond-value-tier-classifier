@@ -6,7 +6,10 @@
 - `team.json` lists the two members. Fill in their contributions before
   generating the English report.
 
-The original report is not copied into this clean project because it contains
-placeholders for four members, while the course requires groups of exactly two.
+- `report.pdf` is the final report (21 pages), organised by the ten course
+  phases. All numbers are those of `model_v1.2`.
+
+Student IDs are kept out of this public repository; they appear only in the
+copies submitted to the teacher.
 Use the latest evaluation outputs under `experiments/model_vX.Y/` as the
 reported evidence.

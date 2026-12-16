@@ -67,7 +67,8 @@ python -m src.predict --input path\to\live.csv --output live_predictions.csv
 - `models/model_vX.Y/` contains the fitted model and provenance manifest.
 - `submissions/model_vX.Y/` contains the predictions created by that version.
 - `final_predictions.csv` is the official submission (copy of `submissions/model_v1.2/`).
-- `reports/` contains the team details (`team.json`) and the presentation deck (`presentation.pptx`, `presentation.pdf`).
+- `reports/` contains the final report (`report.pdf`), the presentation deck
+  (`presentation.pptx`, `presentation.pdf`) and the team details (`team.json`).
 
 ## Environment
 
@@ -173,7 +174,8 @@ labels, and `record_id` as a feature are not used.
 
 ## Submission and team details
 
-`reports/team.json` lists the team (Nova Team) and its two members. Fill in each member's actual contribution before preparing the
-final report and presentation. The existing PDFs from the source project are
-intentionally not copied because they contain four member placeholders; the
-up-to-date slides for `model_v1.2` are in `reports/`.
+`reports/team.json` lists the team (Nova Team) and its two members; each
+member's contribution is still to be filled in. The final report
+(`reports/report.pdf`) and slides (`reports/presentation.pptx`, `.pdf`) for
+`model_v1.2` are in `reports/`. Student IDs are kept out of this public
+repository.
