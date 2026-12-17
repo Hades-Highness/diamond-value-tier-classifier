@@ -21,6 +21,18 @@ def make_model(
         member_params=ensemble_config["member_params"],
         weights=ensemble_config["weights"],
     )
+    missing_spec = pipeline_config.get("missing_grade_specialist")
+    boundary_spec = pipeline_config.get("boundary_specialist")
+    missing_estimator = (
+        build_model(missing_spec["type"], n_jobs=1, **missing_spec.get("params", {}))
+        if missing_spec
+        else None
+    )
+    boundary_estimator = (
+        build_model(boundary_spec["type"], n_jobs=1, **boundary_spec.get("params", {}))
+        if boundary_spec
+        else None
+    )
     return DiamondTierClassifier(
         estimator,
         cat_strategy=cat_strategy or pipeline_config["categorical_strategy"],
@@ -30,4 +42,9 @@ def make_model(
             else repair
         ),
         numeric_strategy=numeric_strategy or pipeline_config["numeric_strategy"],
+        missing_grade_estimator=missing_estimator,
+        boundary_estimator=boundary_estimator,
+        missing_grade_specialists=missing_spec is not None,
+        boundary_specialists=boundary_spec is not None,
+        confidence_threshold=pipeline_config.get("confidence_threshold", 0.7),
     )

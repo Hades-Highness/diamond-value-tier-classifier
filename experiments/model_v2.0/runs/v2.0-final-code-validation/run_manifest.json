@@ -1,0 +1,11 @@
+{
+  "run_id": "v2.0-final-code-validation",
+  "model_version": "model_v2.0",
+  "evaluated_at_utc": "2026-12-17T10:48:45.021317+00:00",
+  "experiment_directory": "experiments\\model_v2.0\\runs\\v2.0-final-code-validation",
+  "model_config_sha256": "5a758e2d531b1006597e1010fc6838ac5b63b3e6e956227bba3e5993bffd383c",
+  "data_sha256": {
+    "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+    "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+  }
+}
