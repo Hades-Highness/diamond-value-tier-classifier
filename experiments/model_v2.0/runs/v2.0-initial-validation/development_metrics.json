@@ -42,7 +42,7 @@
   },
   "provenance": {
     "model_version": "model_v2.0",
-    "git_revision": "801f7399260e67a842d061857a9f03f54d3a71fb",
+    "git_revision": "06473031946de25826377340456df590c63c000b",
     "seed": 42,
     "model_config": {
       "version": "2.0",
