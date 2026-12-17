@@ -177,11 +177,20 @@ labels, and `record_id` as a feature are not used.
 
 ## Submission and team details
 
-`reports/team.json` lists the team (Nova Team) and its two members; each
-member's contribution is still to be filled in. The final report
+`reports/team.json` lists the team (Nova Team), its two members, and their
+contributions. The final report
 (`reports/report.pdf`) and slides (`reports/presentation.pdf`) for
 `model_v1.2` are in `reports/`. Student IDs are kept out of this public
 repository.
+
+## License
+
+The MIT License in [`LICENSE`](LICENSE) covers the original code and materials
+created by Nova Team. Course-provided datasets and other third-party materials
+are excluded and remain subject to their original terms.
+The final report and slides (`reports/report.pdf`, `reports/presentation.pdf`)
+are also excluded: they are © 2026 Pinky Jannatul Ferdous and Moussaoui Mohamed
+Charif, all rights reserved, and shared for reading only.
 
 ## Rejected research candidate: `model_v2.0`
 
