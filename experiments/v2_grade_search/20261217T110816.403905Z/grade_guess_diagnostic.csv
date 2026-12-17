@@ -1,0 +1,10 @@
+guesser,grade,log_loss,accuracy
+"v1.2 (random forest, 4 inputs)",cut,0.5501497203550646,0.7910189982728842
+"v1.2 (random forest, 4 inputs)",color,1.836046395670951,0.22555555555555556
+"v1.2 (random forest, 4 inputs)",clarity,1.7444981524567946,0.2815366972477064
+G1 (boosting + other grades),cut,0.5457409201525666,0.7910189982728842
+G1 (boosting + other grades),color,1.8249961048419734,0.24888888888888888
+G1 (boosting + other grades),clarity,1.7558014265894086,0.28841743119266056
+"G2 (boosting, measurements)",cut,0.5542080750234153,0.789867587795049
+"G2 (boosting, measurements)",color,1.8757416827674864,0.22777777777777777
+"G2 (boosting, measurements)",clarity,1.7976219345644229,0.26089449541284404

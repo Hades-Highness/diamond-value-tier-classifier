@@ -402,11 +402,56 @@ exactly.
 
 Equal averaging is the more reliable choice.
 
-## Final release `v2.0-final` (`model_v1.2`, unchanged)
+### Pre-registered v2.0 search (not adopted)
 
-`v2.0-final` packages `model_v1.2` as the final model; no model, feature,
+**Question.** Can a real `model_v2.0` be built from ideas aimed at the two weak spots
+found by the error analysis: rows with a missing grade (about 10 % error vs 4.3 % on
+complete rows) and stones near the price borders? This is the second v2.0 attempt,
+next to the `model_v2.0` candidate above. Eight variants of v1.2 were scored with
+`python -m src.v2_search` (run `experiments/v2_search/20261217T100649.727386Z/`) and
+`python -m src.v2_grade_search` (run
+`experiments/v2_grade_search/20261217T110816.403905Z/`). Both scripts were committed
+before their full runs, with the same two rules as the augmentation search
+(accuracy or robustness, see above). They wrap the unchanged v1.2 code, so no v1.2
+file is modified.
+
+| Variant | CV all 7,200 rows (Δ, folds better, p) | Dev Macro-F1 | Damaged-file mean (Δ) | Decision |
+|---|---:|---:|---:|---|
+| v1.2 (reference) | 0.9596 | 0.9507 | 0.9353 | — |
+| D1_specialist: missing grades predicted by a v1.2 copy trained without them | 0.9592 (−0.0005, 3/15, p = 0.12) | 0.9517 | 0.9363 (+0.0010) | Reject: no gain |
+| D1_blend: average of D1 and v1.2's marginalisation | 0.9592 (−0.0004, 2/15, p = 0.051) | 0.9512 | 0.9362 (+0.0009) | Reject: no gain |
+| D2_border: local models for unsure stones between two neighbouring tiers | 0.9587 (−0.0010, 4/15, p = 0.053) | 0.9489 | 0.9344 (−0.0010) | Reject: worse |
+| D3_features: \|depth − median\| and \|table − median\| in GB and ET | 0.9595 (−0.0001, 7/15, p = 0.64) | 0.9501 | 0.9350 (−0.0003) | Reject: no gain |
+| D3_bagged: D3 + gradient boosting averaged over 5 seeds | 0.9594 (−0.0002, 8/15, p = 0.43) | 0.9513 | 0.9359 (+0.0005) | Reject: no gain |
+| D4_combined: D3_bagged + D1_blend + D2_border | 0.9582 (−0.0015, 5/15, p = 0.022) | 0.9489 | 0.9352 (−0.0001) | Reject: worse |
+| G1: stronger grade guesser (boosting, measurements + other grades) | 0.9592 (−0.0004, 7/15, p = 0.30) | 0.9523 | 0.9372 (+0.0019) | Reject: no gain |
+| G2: stronger grade guesser (boosting, measurements only) | 0.9590 (−0.0006, 3/15, p = 0.048) | 0.9513 | 0.9363 (+0.0009) | Reject: worse |
+
+**Conclusion.** No variant passes either rule, so there is no `model_v2.0` to adopt
+and v1.2 stays final.
+- The missing-grade ideas (D1, G1) help a little where they were aimed (damaged
+  files +0.001 to +0.002, dev up to 0.9523), far below the +0.005 robustness rule.
+  A stronger grade guesser is barely more accurate than v1.2's (colour 24.9 % vs
+  22.6 %, cut and clarity unchanged; `grade_guess_diagnostic.csv`): the
+  measurements carry little information about colour and clarity.
+- Refitted on all 7,200 rows, G1 changes only 9 of the 1,400 test predictions, and
+  none of the 82 test stones with a missing grade.
+- Combining the ideas (D4) is significantly worse.
+- The other v2.0 attempt (`model_v2.0` above) reached the same conclusion.
+
+Together with the earlier trials, more than twenty ideas after v1.2 all land within
+about ±0.002 of it, so v1.2 is taken as the limit of what these columns allow.
+Testing further ideas until one passed by chance (about 1 in 20 under these rules)
+would not be a real improvement, so the search was stopped here.
+
+## Final release `v1.2-final` (`model_v1.2`, unchanged)
+
+`v1.2-final` packages `model_v1.2` as the final model; no model, feature,
 preprocessing or setting changes. It is a release, not a new version, so it
-has no new configuration or evaluation record.
+has no new configuration or evaluation record. It was first tagged `v2.0-final`
+(2026-12-16); it was renamed on 2026-12-17 because a version number should name a
+model, and both v2.0 attempts (the `model_v2.0` candidate and the pre-registered
+v2.0 search above) failed, so the final model is v1.2.
 
 **Why `model_v1.2` is final.** It is the consolidation of the v1.x line: the
 v1.0 ensemble (ordinal logit, gradient boosting, extra-trees), v1.1's robust
@@ -415,7 +460,8 @@ highest CV Macro-F1 of all versions (0.960969 on `train.csv`; 0.959648 on all
 7,200 rows, ahead of v1.1 with paired p = 0.013) and is never worse on the
 development set (0.950708) or under stress. Every candidate tried after it (a
 fifth member, new features, training-data augmentation, stacking, learned
-weights and class bias) failed the adoption rule fixed before running.
+weights and class bias) failed the adoption rule fixed before running, and so did
+both v2.0 attempts (the `model_v2.0` candidate and the eight-variant v2.0 search).
 
 **Release contents.**
 
