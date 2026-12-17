@@ -1,0 +1,102 @@
+{
+  "version": "2.0",
+  "description": "Experimental live-challenge candidate; v1.2 remains the official model until this candidate passes the validation protocol.",
+  "changelog_from_previous": "Adds three grade-omission specialists, adjacent-tier specialists for low-confidence predictions, depth/table deviation features, and a five-seed Extra Trees average. Price values are absent from the supplied data, so adjacent tiers—not literal dollar cutoffs—define the boundary experts.",
+  "seed": 42,
+  "validation": {
+    "folds": 5,
+    "repeats": 3,
+    "n_jobs": 1
+  },
+  "pipeline": {
+    "categorical_strategy": "marginalize",
+    "repair_inconsistent_measurements": true,
+    "numeric_strategy": "geometric",
+    "confidence_threshold": 0.7,
+    "missing_grade_specialist": {
+      "type": "ordinal_logit",
+      "params": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      }
+    },
+    "boundary_specialist": {
+      "type": "grad_boost",
+      "params": {
+        "n": 300,
+        "lr": 0.03,
+        "depth": 2,
+        "sub": 0.8
+      }
+    }
+  },
+  "ensemble": {
+    "type": "soft_vote",
+    "members": [
+      "ordinal_logit",
+      "grad_boost",
+      "extra_trees_bagged",
+      "mono"
+    ],
+    "member_params": {
+      "ordinal_logit": {
+        "knots": 0,
+        "inter": false,
+        "alpha": 0.0001
+      },
+      "grad_boost": {
+        "n": 800,
+        "lr": 0.025,
+        "depth": 2,
+        "sub": 0.8,
+        "cols": [
+          "lcarat",
+          "cut_o",
+          "color_o",
+          "clarity_o",
+          "depth",
+          "table",
+          "depth_from_ideal",
+          "table_from_ideal"
+        ]
+      },
+      "extra_trees_bagged": {
+        "model": "seed_bagged",
+        "base": "extra_trees",
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "base_params": {
+          "n": 100,
+          "leaf": 4,
+          "mf": 1.0,
+          "cols": [
+            "lcarat",
+            "cut_o",
+            "color_o",
+            "clarity_o",
+            "depth",
+            "table",
+            "x",
+            "y",
+            "z",
+            "depth_from_ideal",
+            "table_from_ideal"
+          ]
+        }
+      },
+      "mono": {
+        "model": "mono_boost",
+        "mono_cut": false,
+        "lr": 0.03,
+        "n": 600
+      }
+    },
+    "weights": null
+  }
+}

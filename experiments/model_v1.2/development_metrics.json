@@ -1,7 +1,7 @@
 {
   "model_version": "model_v1.2",
-  "run_id": "20261214T073803.138998Z",
-  "evaluated_at_utc": "2026-12-14T07:45:32.908993+00:00",
+  "run_id": "v2-comparison-same-runtime",
+  "evaluated_at_utc": "2026-12-17T10:40:57.555891+00:00",
   "training_rows": 5400,
   "development_rows": 1800,
   "cross_validation": {
@@ -42,7 +42,7 @@
   },
   "provenance": {
     "model_version": "model_v1.2",
-    "git_revision": "abc4171f0ae8242fa5e40db8d1b239f2f45d78a3",
+    "git_revision": "801f7399260e67a842d061857a9f03f54d3a71fb",
     "seed": 42,
     "model_config": {
       "version": "1.2",
@@ -100,7 +100,7 @@
       "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
     },
     "software": {
-      "python": "3.14.8",
+      "python": "3.13.1",
       "numpy": "2.5.5",
       "pandas": "3.1.2",
       "scipy": "1.18.1",

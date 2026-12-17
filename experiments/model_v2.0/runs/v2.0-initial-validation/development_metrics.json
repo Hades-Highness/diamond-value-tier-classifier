@@ -1,0 +1,163 @@
+{
+  "model_version": "model_v2.0",
+  "run_id": "v2.0-initial-validation",
+  "evaluated_at_utc": "2026-12-17T10:23:54.958661+00:00",
+  "training_rows": 5400,
+  "development_rows": 1800,
+  "cross_validation": {
+    "protocol": "5-fold stratified CV repeated 3 times",
+    "macro_f1_mean": 0.9538160673329303,
+    "macro_f1_std": 0.005677269674477732,
+    "accuracy_mean": 0.9546913580246913,
+    "fold_macro_f1": [
+      0.951158254452726,
+      0.9597194407337271,
+      0.9518790111170644,
+      0.9570264132589063,
+      0.9446613715385666,
+      0.9518554718926611,
+      0.9472091840122309,
+      0.9601463709673675,
+      0.9559764601067245,
+      0.9566204682483752,
+      0.9617164855183001,
+      0.9575268972339503,
+      0.9475385563769511,
+      0.958807717791078,
+      0.9453989067453272
+    ]
+  },
+  "development": {
+    "macro_f1": 0.9445684935187278,
+    "macro_f1_bootstrap_ci95": [
+      0.9345325712267724,
+      0.9553573322849773
+    ],
+    "accuracy": 0.9455555555555556,
+    "per_class_f1": {
+      "Budget": 0.9742033383915023,
+      "Mid-range": 0.9241486068111455,
+      "Premium": 0.9353535353535354
+    }
+  },
+  "provenance": {
+    "model_version": "model_v2.0",
+    "git_revision": "801f7399260e67a842d061857a9f03f54d3a71fb",
+    "seed": 42,
+    "model_config": {
+      "version": "2.0",
+      "description": "Experimental live-challenge candidate; v1.2 remains the official model until this candidate passes the validation protocol.",
+      "changelog_from_previous": "Adds three grade-omission specialists, adjacent-tier specialists for low-confidence predictions, depth/table deviation features, and a five-seed Extra Trees average. Price values are absent from the supplied data, so adjacent tiers\u2014not literal dollar cutoffs\u2014define the boundary experts.",
+      "seed": 42,
+      "validation": {
+        "folds": 5,
+        "repeats": 3,
+        "n_jobs": 1
+      },
+      "pipeline": {
+        "categorical_strategy": "marginalize",
+        "repair_inconsistent_measurements": true,
+        "numeric_strategy": "geometric",
+        "confidence_threshold": 0.7,
+        "missing_grade_specialist": {
+          "type": "ordinal_logit",
+          "params": {
+            "knots": 0,
+            "inter": false,
+            "alpha": 0.0001
+          }
+        },
+        "boundary_specialist": {
+          "type": "grad_boost",
+          "params": {
+            "n": 300,
+            "lr": 0.03,
+            "depth": 2,
+            "sub": 0.8
+          }
+        }
+      },
+      "ensemble": {
+        "type": "soft_vote",
+        "members": [
+          "ordinal_logit",
+          "grad_boost",
+          "extra_trees_bagged",
+          "mono"
+        ],
+        "member_params": {
+          "ordinal_logit": {
+            "knots": 0,
+            "inter": false,
+            "alpha": 0.0001
+          },
+          "grad_boost": {
+            "n": 800,
+            "lr": 0.025,
+            "depth": 2,
+            "sub": 0.8,
+            "cols": [
+              "lcarat",
+              "cut_o",
+              "color_o",
+              "clarity_o",
+              "depth",
+              "table",
+              "depth_from_ideal",
+              "table_from_ideal"
+            ]
+          },
+          "extra_trees_bagged": {
+            "model": "seed_bagged",
+            "base": "extra_trees",
+            "seeds": [
+              42,
+              43,
+              44,
+              45,
+              46
+            ],
+            "base_params": {
+              "n": 100,
+              "leaf": 4,
+              "mf": 1.0,
+              "cols": [
+                "lcarat",
+                "cut_o",
+                "color_o",
+                "clarity_o",
+                "depth",
+                "table",
+                "x",
+                "y",
+                "z",
+                "depth_from_ideal",
+                "table_from_ideal"
+              ]
+            }
+          },
+          "mono": {
+            "model": "mono_boost",
+            "mono_cut": false,
+            "lr": 0.03,
+            "n": 600
+          }
+        },
+        "weights": null
+      }
+    },
+    "model_config_sha256": "5a758e2d531b1006597e1010fc6838ac5b63b3e6e956227bba3e5993bffd383c",
+    "data_sha256": {
+      "train.csv": "f79e4473b9d326ab03b90418c99eef94a91405f540c502a6418f75a5ff8e1ef9",
+      "development.csv": "ed6639b773975ca7a8ebddec17b2ef68ee8830f32d7e7d7454fce22938ba25e0"
+    },
+    "software": {
+      "python": "3.13.1",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  }
+}
