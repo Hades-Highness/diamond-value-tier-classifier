@@ -35,6 +35,40 @@ and per-version metrics. Cross-validation standard deviations describe
 variation across the 15 fold scores; they are not confidence intervals for
 independent datasets.
 
+## `model_v2.0` — experimental live-challenge candidate
+
+This is an evaluated research candidate, not an approved replacement for
+v1.2. It adds:
+
+1. Three grade-omission specialists. Each is trained with one of cut, colour,
+   or clarity held constant, and is used when that grade is absent; if several
+   are absent, their specialist probabilities are averaged.
+2. Two adjacent-tier specialists, one for Budget/Mid-range and one for
+   Mid-range/Premium. When the main prediction's maximum probability is below
+   0.7, the specialist for the more probable adjacent pair refines that pair's
+   probabilities while retaining the main model's probability mass for the
+   pair.
+3. Absolute depth/table deviations from reference proportions (61.5% and
+   56.5%) for the gradient-boosting and Extra Trees views, and an Extra Trees
+   probability average over five fixed seeds.
+
+The source files do not include exact prices, only the three value-band
+labels. It is therefore impossible to isolate examples literally near the
+$1,500 and $5,000 boundaries; adjacent-label specialists are an explicit
+proxy, not price-threshold models. The full repeated-CV, held-out development,
+and three-seed stress protocol was run on Python 3.13.1, with v1.2 re-evaluated
+on the same runtime. The final-code v2.0 validation scored 0.953816 ± 0.005677
+in 5×3 CV and 0.944568
+development Macro-F1 (accuracy 0.945556). Relative to v1.2, its paired CV
+difference was -0.007152 (p = 0.000041; v2.0 was better on 1/15 folds), and
+development Macro-F1 was lower by 0.006140. The three-seed stress-test mean
+was 0.932687 (v1.2: 0.938023), with worst configured scores of 0.903795 and
+0.908880 respectively. It fails both accuracy and robustness adoption checks;
+the active default and official submission therefore remain `model_v1.2`.
+Before any release decision, repeat validation on the documented Python 3.14.8
+runtime. Detailed results are under `experiments/model_v2.0/`. The v2.0
+configuration is authoritative in `configs/model_v2.0.json`.
+
 ## Dated re-evaluation and robustness runs
 
 Every configured version was re-evaluated on 2026-12-13 UTC (2026-12-14 in
