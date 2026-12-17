@@ -24,6 +24,41 @@ tried after it failed the adoption rule fixed before running (see
 `final_predictions.csv` in the repository root is a copy of
 `submissions/model_v1.2/final_predictions.csv`, the official submission.
 
+## Experimental successor: `model_v2.0`
+
+`model_v2.0` is an experimental candidate, not a replacement for the official
+v1.2 model. It tests three live-challenge ideas: models that ignore a grade
+when that grade is missing, adjacent-tier specialists when the main model's
+confidence is below 0.7, and deviations from reference depth/table proportions
+plus a five-seed Extra Trees average.
+
+The supplied train, development, and test files contain tier labels but no
+exact prices. Therefore v2.0 cannot identify stones literally near $1,500 or
+$5,000; its border specialists instead distinguish the adjacent label pairs
+(Budget/Mid-range and Mid-range/Premium). This proxy must be evaluated, not
+treated as proof that the dollar thresholds are learned.
+
+The full 5×3 CV validation scored 0.9538 Macro-F1 (v1.2: 0.9610); development
+Macro-F1 was 0.9446 (v1.2: 0.9507). Its mean configured stress score was
+0.9327 (v1.2: 0.9380). It fails both accuracy and robustness adoption checks,
+so it is not the final model. v1.2 was re-evaluated on the same Python 3.13.1
+runtime for this comparison; before any release decision, repeat validation on
+the documented Python 3.14.8 runtime.
+
+Evaluate the candidate before considering it for release:
+
+```powershell
+$env:DIAMOND_MODEL_VERSION = "2.0"
+python -m src.evaluate
+python -m src.stress_test
+```
+
+Keep v1.2 as the official model unless the candidate improves the
+pre-established selection criteria and does not regress on held-out
+development or robustness checks. `python -m src.train` writes v2.0 artifacts
+only after its evaluation has been recorded; it does not change
+`final_predictions.csv`.
+
 Reproduce and check the release:
 
 ```powershell
@@ -144,8 +179,7 @@ points or grams). Every fix is listed in the `_quality.json` report.
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses the final model, `1.2` (`FINAL_MODEL_VERSION` in `configs/config.py`). Set it to `0.1` through `0.6`, `1.0` or `1.1` to reproduce the
-recorded baseline and intermediate experiments. The matching
+project uses the final model, `1.2` (`FINAL_MODEL_VERSION` in `configs/config.py`). Set it to `0.1` through `0.6`, `1.0`, `1.1`, or experimental `2.0` to reproduce or evaluate another version. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails
 explicitly. Evaluation and training create their version-specific output
