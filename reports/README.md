@@ -3,8 +3,8 @@
 - `presentation.pptx` is the presentation deck for Nova Team (15 slides: title,
   13 content slides, closing slide). `presentation.pdf` is the same deck as a PDF
   for viewing on GitHub. All numbers are those of the final model, `model_v1.2`.
-- `team.json` lists the two members. Fill in their contributions before
-  generating the English report.
+- `team.json` lists the two members and their agreed contributions, which also
+  appear in the report's "Team contributions" section.
 
 - `report.pdf` is the final report (21 pages), organised by the ten course
   phases. All numbers are those of `model_v1.2`.
