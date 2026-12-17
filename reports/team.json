@@ -3,11 +3,11 @@
   "members": [
     {
       "student_name": "MOUSSAOUI MOHAMED CHARIF",
-      "contribution": "Designed the versioned project structure on GitHub, including configurations, dated runs, and per-version comparisons; developed model versions v0.1 to v1.0, including the baselines, carat thresholds, K-nearest-neighbours trial, geometry-aware preprocessing, ordinal model, ensemble experiments, and log-volume evaluation; built unit and stress/torture tests; developed and evaluated the experimental v2.0 candidate and documented why it was not adopted; maintained the model-version registry and README."
+      "contribution": "Built the versioned GitHub repository and the model versions v0.1–v1.0 (baselines, k-NN, physics-aware ordinal model and ensembles) with dated evaluations, the unit tests and the stress-testing framework; built and evaluated the model_v2.0 candidate and maintained the version documentation."
     },
     {
       "student_name": "PINKY JANNATUL FERDOUS",
-      "contribution": "Developed v1.1 robust reading of messy challenge files and v1.2 monotone ordinal boosting; ran and analyzed post-v1.2 candidate searches, data augmentation, learned combinations, and the pre-registered v2.0 search; prepared the v1.2-final release and its reproducibility checks."
+      "contribution": "Developed v1.1 (robust reading of messy live-challenge files, with a torture test of 26 file formats) and the final model v1.2 (monotone ordinal boosting); ran all experiments after v1.2 (candidate search, data augmentation, learned combinations and the pre-registered v2.0 search with eight variants); added the EDA script and the pinned environment; prepared the v1.2-final release and its reproducibility checks."
     }
   ]
 }
