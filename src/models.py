@@ -146,6 +146,36 @@ class OrdinalDecomposition(ClassifierMixin, BaseEstimator):
         return self.classes_[np.argmax(self.predict_proba(X), axis=1)]
 
 
+class SeedBaggingClassifier(ClassifierMixin, BaseEstimator):
+    """Average one estimator fitted with each configured random seed."""
+
+    def __init__(self, estimator=None, seeds=(42, 43, 44, 45, 46)):
+        self.estimator = estimator
+        self.seeds = seeds
+
+    def fit(self, X, y):
+        if len(self.seeds) == 0:
+            raise ValueError("At least one seed is required.")
+        self.estimators_ = []
+        for seed in self.seeds:
+            params = self.estimator.get_params(deep=True)
+            seeded_params = {
+                name: seed
+                for name in params
+                if name == "random_state" or name.endswith("__random_state")
+            }
+            model = clone(self.estimator).set_params(**seeded_params).fit(X, y)
+            self.estimators_.append(model)
+        self.classes_ = self.estimators_[0].classes_
+        return self
+
+    def predict_proba(self, X):
+        return np.mean([model.predict_proba(X) for model in self.estimators_], axis=0)
+
+    def predict(self, X):
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
+
+
 def build_model(name: str, n_jobs: int = 1, **params):
     """Return an unfitted estimator for the engineered feature frame."""
     if name == "majority":
@@ -178,21 +208,23 @@ def build_model(name: str, n_jobs: int = 1, **params):
     if name == "random_forest":
         return make_pipeline(_select(params.get("cols", CORE_GEOM)), RandomForestClassifier(
             n_estimators=params.get("n", 500), min_samples_leaf=params.get("leaf", 1),
-            max_features=params.get("mf", "sqrt"), n_jobs=n_jobs, random_state=SEED))
+            max_features=params.get("mf", "sqrt"), n_jobs=n_jobs,
+            random_state=params.get("random_state", SEED)))
     if name == "extra_trees":
         return make_pipeline(_select(params.get("cols", CORE_GEOM)), ExtraTreesClassifier(
             n_estimators=params.get("n", 500), min_samples_leaf=params.get("leaf", 2),
-            max_features=params.get("mf", "sqrt"), n_jobs=n_jobs, random_state=SEED))
+            max_features=params.get("mf", "sqrt"), n_jobs=n_jobs,
+            random_state=params.get("random_state", SEED)))
     if name == "grad_boost":
         return make_pipeline(_select(params.get("cols", CORE)), GradientBoostingClassifier(
             n_estimators=params.get("n", 300), learning_rate=params.get("lr", 0.05),
             max_depth=params.get("depth", 3), subsample=params.get("sub", 0.8),
-            random_state=SEED))
+            random_state=params.get("random_state", SEED)))
     if name == "hist_grad_boost":
         return make_pipeline(_select(params.get("cols", CORE)), HistGradientBoostingClassifier(
             learning_rate=params.get("lr", 0.05), max_iter=params.get("n", 300),
             max_leaf_nodes=params.get("leaves", 15), l2_regularization=1.0,
-            monotonic_cst=params.get("mono"), random_state=SEED))
+            monotonic_cst=params.get("mono"), random_state=params.get("random_state", SEED)))
     if name == "mono_boost":
         # Monotone ordinal boosting: Frank-Hall binary models P(tier > k), each a
         # histogram gradient boosting constrained so that a larger carat or a better
@@ -207,6 +239,13 @@ def build_model(name: str, n_jobs: int = 1, **params):
         base = params.get("base", "grad_boost")
         return OrdinalDecomposition(build_model(base, n_jobs=n_jobs,
                                                 **params.get("base_params", {})))
+    if name == "seed_bagged":
+        base = params.get("base", "extra_trees")
+        base_params = params.get("base_params", {})
+        return SeedBaggingClassifier(
+            build_model(base, n_jobs=n_jobs, **base_params),
+            seeds=tuple(params.get("seeds", (42, 43, 44, 45, 46))),
+        )
     if name in ("soft_vote", "stacking"):  # heterogeneous ensembles
         members = params.get("members", ["ordinal_logit", "svc_rbf", "grad_boost"])
         member_params = params.get("member_params", {})
@@ -242,53 +281,182 @@ class DiamondTierClassifier(ClassifierMixin, BaseEstimator):
         no imputation at all (native NaN handling, e.g. histogram boosting).
     """
 
-    def __init__(self, estimator=None, cat_strategy: str = "marginalize", repair: bool = True,
-                 numeric_strategy: str = "geometric"):
+    def __init__(
+        self,
+        estimator=None,
+        cat_strategy: str = "marginalize",
+        repair: bool = True,
+        numeric_strategy: str = "geometric",
+        missing_grade_estimator=None,
+        boundary_estimator=None,
+        missing_grade_specialists: bool = False,
+        boundary_specialists: bool = False,
+        confidence_threshold: float = 0.7,
+    ):
         self.estimator = estimator
         self.cat_strategy = cat_strategy
         self.repair = repair
         self.numeric_strategy = numeric_strategy
+        self.missing_grade_estimator = missing_grade_estimator
+        self.boundary_estimator = boundary_estimator
+        self.missing_grade_specialists = missing_grade_specialists
+        self.boundary_specialists = boundary_specialists
+        self.confidence_threshold = confidence_threshold
 
     def fit(self, X: pd.DataFrame, y):
+        if not 0.0 <= self.confidence_threshold <= 1.0:
+            raise ValueError("confidence_threshold must be between 0 and 1.")
         y = np.asarray(y)
         self.geo_ = GeometryImputer(repair=self.repair, strategy=self.numeric_strategy).fit(X)
         Xg = self.geo_.transform(X)
         fill = {"mode": "mode", "none": "none"}.get(self.cat_strategy, "model")
         self.cat_ = CategoricalImputer(strategy=fill, random_state=SEED).fit(Xg)
-        F = make_features(self.cat_.transform(Xg))
+        F = self._make_features(Xg)
         self.est_ = clone(self.estimator).fit(F, y)
         self.classes_ = np.asarray(self.est_.classes_)
+
+        self.missing_grade_estimators_ = {}
+        if self.missing_grade_specialists:
+            specialist = (
+                self.missing_grade_estimator
+                if self.missing_grade_estimator is not None
+                else self.estimator
+            )
+            for column in CATS:
+                specialist_features = self._make_features(Xg, ignored_category=column)
+                self.missing_grade_estimators_[column] = clone(specialist).fit(
+                    specialist_features, y
+                )
+
+        self.boundary_estimators_ = {}
+        if self.boundary_specialists:
+            specialist = (
+                self.boundary_estimator
+                if self.boundary_estimator is not None
+                else self.estimator
+            )
+            for pair in ((0, 1), (1, 2)):
+                rows = np.isin(y, pair)
+                self.boundary_estimators_[pair] = clone(specialist).fit(
+                    F.loc[rows], y[rows]
+                )
         return self
 
-    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
-        Xg = self.geo_.transform(X).reset_index(drop=True)
+    def _make_features(self, X: pd.DataFrame, ignored_category: str | None = None):
+        features = make_features(self.cat_.transform(X))
+        if ignored_category is not None:
+            features[ignored_category] = CATEGORY_LEVELS[ignored_category][0]
+            features[f"{ignored_category}_o"] = 0.0
+        return features
+
+    def _aligned_proba(self, estimator, features):
+        probabilities = estimator.predict_proba(features)
+        aligned = np.zeros((len(features), len(self.classes_)))
+        for index, label in enumerate(estimator.classes_):
+            aligned[:, np.flatnonzero(self.classes_ == label)[0]] = probabilities[:, index]
+        return aligned
+
+    def _predict_with_estimator(
+        self,
+        Xg: pd.DataFrame,
+        estimator,
+        ignored_category: str | None = None,
+    ) -> np.ndarray:
+        """Predict with optional grade masking and marginalize other missing grades."""
+        Xg = Xg.reset_index(drop=True)
         if self.cat_strategy != "marginalize":
-            return self.est_.predict_proba(make_features(self.cat_.transform(Xg)))
+            return self._aligned_proba(
+                estimator, self._make_features(Xg, ignored_category)
+            )
 
         miss = Xg[CATS].isna()
         P = np.zeros((len(Xg), len(self.classes_)))
         complete = ~miss.any(axis=1)
         if complete.any():
-            P[complete.to_numpy()] = self.est_.predict_proba(make_features(Xg[complete]))
-        # group incomplete rows by WHICH categories are missing
-        for pattern, rows in Xg[~complete].groupby([miss.loc[~complete, c] for c in CATS]).groups.items():
-            missing_cols = [c for c, m in zip(CATS, pattern) if m]
+            P[complete.to_numpy()] = self._aligned_proba(
+                estimator, self._make_features(Xg.loc[complete], ignored_category)
+            )
+        for pattern, rows in Xg[~complete].groupby(
+            [miss.loc[~complete, column] for column in CATS]
+        ).groups.items():
+            missing_cols = [column for column, missing in zip(CATS, pattern) if missing]
             sub = Xg.loc[rows]
-            probs = {c: self.cat_.proba(sub, c) for c in missing_cols}
-            combos = list(itertools.product(*[CATEGORY_LEVELS[c] for c in missing_cols]))
-            W = np.ones((len(combos), len(sub)))            # weight of each combination
-            for k, combo in enumerate(combos):
-                for c, v in zip(missing_cols, combo):
-                    W[k] *= probs[c][v].to_numpy()
-            keep = W.max(axis=1) >= 1e-6                     # drop impossible combinations
-            combos, W = [cb for cb, kp in zip(combos, keep) if kp], W[keep]
-            # one batched prediction for all (row, combination) pairs
-            filled = pd.concat([sub.assign(**dict(zip(missing_cols, cb))) for cb in combos],
-                               ignore_index=True)
-            probs_all = self.est_.predict_proba(make_features(filled))
-            probs_all = probs_all.reshape(len(combos), len(sub), len(self.classes_))
-            acc = np.einsum("kn,knc->nc", W, probs_all)
-            P[np.asarray(rows)] = acc / acc.sum(axis=1, keepdims=True)
+            probabilities = {
+                column: self.cat_.proba(sub, column) for column in missing_cols
+            }
+            combos = list(
+                itertools.product(*[CATEGORY_LEVELS[column] for column in missing_cols])
+            )
+            weights = np.ones((len(combos), len(sub)))
+            for index, combo in enumerate(combos):
+                for column, value in zip(missing_cols, combo):
+                    weights[index] *= probabilities[column][value].to_numpy()
+            keep = weights.max(axis=1) >= 1e-6
+            combos = [combo for combo, include in zip(combos, keep) if include]
+            weights = weights[keep]
+            filled = pd.concat(
+                [
+                    sub.assign(**dict(zip(missing_cols, combo)))
+                    for combo in combos
+                ],
+                ignore_index=True,
+            )
+            probabilities_all = self._aligned_proba(
+                estimator, self._make_features(filled, ignored_category)
+            )
+            probabilities_all = probabilities_all.reshape(
+                len(combos), len(sub), len(self.classes_)
+            )
+            accumulated = np.einsum("kn,knc->nc", weights, probabilities_all)
+            P[np.asarray(rows)] = accumulated / accumulated.sum(axis=1, keepdims=True)
+        return P
+
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        Xg = self.geo_.transform(X).reset_index(drop=True)
+        if self.missing_grade_estimators_:
+            missing = Xg[CATS].isna()
+            P = np.zeros((len(Xg), len(self.classes_)))
+            complete = np.flatnonzero(~missing.any(axis=1).to_numpy())
+            if len(complete):
+                P[complete] = self._predict_with_estimator(
+                    Xg.iloc[complete], self.est_
+                )
+            incomplete = Xg[missing.any(axis=1)]
+            for pattern, rows in incomplete.groupby(
+                [missing.loc[incomplete.index, column] for column in CATS]
+            ).groups.items():
+                specialists = [
+                    column for column, is_missing in zip(CATS, pattern) if is_missing
+                ]
+                estimates = [
+                    self._predict_with_estimator(
+                        Xg.loc[rows],
+                        self.missing_grade_estimators_[column],
+                        ignored_category=column,
+                    )
+                    for column in specialists
+                ]
+                P[np.asarray(rows)] = np.mean(estimates, axis=0)
+        else:
+            P = self._predict_with_estimator(Xg, self.est_)
+
+        if self.boundary_estimators_:
+            uncertain = np.flatnonzero(P.max(axis=1) < self.confidence_threshold)
+            if len(uncertain):
+                first_pair_mass = P[uncertain][:, [0, 1]].sum(axis=1)
+                second_pair_mass = P[uncertain][:, [1, 2]].sum(axis=1)
+                use_first_pair = first_pair_mass >= second_pair_mass
+                for use_first, pair in ((True, (0, 1)), (False, (1, 2))):
+                    rows = uncertain[use_first_pair == use_first]
+                    if not len(rows):
+                        continue
+                    pair_proba = self._predict_with_estimator(
+                        Xg.iloc[rows], self.boundary_estimators_[pair]
+                    )
+                    pair_mass = P[rows][:, list(pair)].sum(axis=1)
+                    P[rows, pair[0]] = pair_mass * pair_proba[:, pair[0]]
+                    P[rows, pair[1]] = pair_mass * pair_proba[:, pair[1]]
+                    P[rows] /= P[rows].sum(axis=1, keepdims=True)
         return P
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:

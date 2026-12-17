@@ -83,6 +83,8 @@ def make_features(data: pd.DataFrame) -> pd.DataFrame:
         features[column] = data[column].astype(object)
     features["depth"] = data.depth
     features["table"] = data.table
+    features["depth_from_ideal"] = (data.depth - 61.5).abs()
+    features["table_from_ideal"] = (data.table - 56.5).abs()
     features["x"], features["y"], features["z"] = data.x, data.y, data.z
     features["lvol"] = np.log(data.x * data.y * data.z)
     features["lxy"] = np.log(data.x / data.y)

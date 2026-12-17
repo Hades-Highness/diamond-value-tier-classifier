@@ -16,6 +16,7 @@ from scipy.optimize import check_grad
 from src.cleaning import canonical_header, load_csv, standardize
 from configs.config import DEV_CSV, FEATURE_COLS, LABEL_TO_INT, TRAIN_CSV
 from src.data import load_labeled_data
+from src.features import make_features
 from src.geometry import GeometryImputer
 from src.ordinal import OrdinalLogisticRegression
 
@@ -130,6 +131,67 @@ def test_end_to_end_prediction_format(tmp_path=None):
     p = clf.predict_proba(new)
     assert p.shape == (5, 3) and np.allclose(p.sum(axis=1), 1.0)
     assert set(clf.predict(new)) <= {0, 1, 2}
+
+
+def test_cut_proportion_features_measure_distance_from_reference():
+    from configs.config import CATEGORY_LEVELS
+
+    data = pd.DataFrame(
+        {
+            "carat": [1.0],
+            "cut": [CATEGORY_LEVELS["cut"][0]],
+            "color": [CATEGORY_LEVELS["color"][0]],
+            "clarity": [CATEGORY_LEVELS["clarity"][0]],
+            "depth": [60.0],
+            "table": [58.0],
+            "x": [6.0],
+            "y": [6.0],
+            "z": [3.6],
+        }
+    )
+    features = make_features(data)
+
+    assert features.loc[0, "depth_from_ideal"] == 1.5
+    assert features.loc[0, "table_from_ideal"] == 1.5
+
+
+def test_specialists_handle_missing_grades_and_pairwise_classes():
+    from src.models import DiamondTierClassifier, build_model
+
+    raw = load_csv(TRAIN_CSV).sample(900, random_state=17).reset_index(drop=True)
+    y = raw.value_band.map(LABEL_TO_INT).to_numpy()
+    base = build_model("ordinal_logit", knots=0, inter=False)
+    model = DiamondTierClassifier(
+        base,
+        missing_grade_estimator=build_model("ordinal_logit", knots=0, inter=False),
+        boundary_estimator=build_model("grad_boost", n=30, depth=2),
+        missing_grade_specialists=True,
+        boundary_specialists=True,
+        confidence_threshold=1.0,
+    ).fit(raw, y)
+
+    assert set(model.missing_grade_estimators_) == {"cut", "color", "clarity"}
+    assert set(model.boundary_estimators_) == {(0, 1), (1, 2)}
+
+    features = raw.head(5)[FEATURE_COLS].copy().reset_index(drop=True)
+    features.loc[0, "clarity"] = np.nan
+    features.loc[1, ["cut", "color"]] = np.nan
+    probabilities = model.predict_proba(features)
+    assert probabilities.shape == (5, 3)
+    assert np.isfinite(probabilities).all()
+    assert np.allclose(probabilities.sum(axis=1), 1.0)
+
+    complete = model.geo_.transform(features.iloc[[2]]).reset_index(drop=True)
+    fair = complete.copy()
+    ideal = complete.copy()
+    fair["cut"], ideal["cut"] = "Fair", "Ideal"
+    fair_probability = model._predict_with_estimator(
+        fair, model.missing_grade_estimators_["cut"], ignored_category="cut"
+    )
+    ideal_probability = model._predict_with_estimator(
+        ideal, model.missing_grade_estimators_["cut"], ignored_category="cut"
+    )
+    assert np.allclose(fair_probability, ideal_probability)
 
 
 def test_stress_corruption_is_repeatable_and_keeps_targets():
