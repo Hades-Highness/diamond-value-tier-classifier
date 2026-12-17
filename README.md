@@ -4,13 +4,15 @@ This repository contains our final group project for a university Machine
 Learning course. It explores traditional machine-learning methods for
 predicting diamond value tiers from their recorded characteristics.
 
-## Final release: v2.0-final
+## Final release: v1.2-final
 
-**v2.0-final is the release of `model_v1.2`; the model itself is unchanged.**
+**v1.2-final is the release of `model_v1.2`; the model itself is unchanged.**
 `model_v1.2` already combines everything kept from the v1.x line (v1.0's
 ensemble, v1.1's robust file reading, v1.2's monotone member), and every idea
-tried after it failed the adoption rule fixed before running (see
-`models/MODEL_VERSIONS.md`).
+tried after it failed the adoption rule fixed before running, including two
+attempts at a `model_v2.0` (see below and `models/MODEL_VERSIONS.md`). The release
+was first tagged `v2.0-final`; it was renamed `v1.2-final` because no v2.0 model
+passed.
 
 | | |
 |---|---|
@@ -58,6 +60,15 @@ pre-established selection criteria and does not regress on held-out
 development or robustness checks. `python -m src.train` writes v2.0 artifacts
 only after its evaluation has been recorded; it does not change
 `final_predictions.csv`.
+
+A second, pre-registered v2.0 search tested eight variants of v1.2 with the
+same rules as the earlier trials (missing-grade specialists, border models,
+cut-proportion features, seed bagging, all combined, and two stronger grade
+guessers): `python -m src.v2_search` and `python -m src.v2_grade_search`,
+results in `experiments/v2_search/` and `experiments/v2_grade_search/`. None
+passed; the best (a stronger grade guesser) matched v1.2 on clean data
+(all-rows CV 0.9592 vs 0.9596) and changed only 9 of the 1,400 test
+predictions. v1.2 therefore stays the final model.
 
 Reproduce and check the release:
 
