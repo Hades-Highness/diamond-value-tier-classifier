@@ -70,7 +70,7 @@ python -m src.predict --input path\to\live.csv --output live_predictions.csv
 - `submissions/model_vX.Y/` contains the predictions created by that version.
 - `final_predictions.csv` is the official submission (copy of `submissions/model_v1.2/`).
 - `reports/` contains the final report (`report.pdf`), the presentation deck
-  (`presentation.pptx`, `presentation.pdf`) and the team details (`team.json`).
+  (`presentation.pdf`) and the team details (`team.json`).
 
 ## Environment
 
@@ -179,7 +179,7 @@ labels, and `record_id` as a feature are not used.
 
 `reports/team.json` lists the team (Nova Team), its two members, and their
 contributions. The final report
-(`reports/report.pdf`) and slides (`reports/presentation.pptx`, `.pdf`) for
+(`reports/report.pdf`) and slides (`reports/presentation.pdf`) for
 `model_v1.2` are in `reports/`. Student IDs are kept out of this public
 repository.
 
@@ -188,6 +188,9 @@ repository.
 The MIT License in [`LICENSE`](LICENSE) covers the original code and materials
 created by Nova Team. Course-provided datasets and other third-party materials
 are excluded and remain subject to their original terms.
+The final report and slides (`reports/report.pdf`, `reports/presentation.pdf`)
+are also excluded: they are © 2026 Pinky Jannatul Ferdous and Moussaoui Mohamed
+Charif, all rights reserved, and shared for reading only.
 
 ## Rejected research candidate: `model_v2.0`
 
