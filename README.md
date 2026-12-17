@@ -10,9 +10,9 @@ predicting diamond value tiers from their recorded characteristics.
 `model_v1.2` already combines everything kept from the v1.x line (v1.0's
 ensemble, v1.1's robust file reading, v1.2's monotone member), and every idea
 tried after it failed the adoption rule fixed before running, including two
-attempts at a `model_v2.0` (see below and `models/MODEL_VERSIONS.md`). The release
-was first tagged `v2.0-final`; it was renamed `v1.2-final` because no v2.0 model
-passed.
+attempts at a `model_v2.0` (summarized at the end and detailed in
+`models/MODEL_VERSIONS.md`). The release was first tagged `v2.0-final`; it was
+renamed `v1.2-final` because no v2.0 model passed.
 
 | | |
 |---|---|
@@ -25,50 +25,6 @@ passed.
 
 `final_predictions.csv` in the repository root is a copy of
 `submissions/model_v1.2/final_predictions.csv`, the official submission.
-
-## Experimental successor: `model_v2.0`
-
-`model_v2.0` is an experimental candidate, not a replacement for the official
-v1.2 model. It tests three live-challenge ideas: models that ignore a grade
-when that grade is missing, adjacent-tier specialists when the main model's
-confidence is below 0.7, and deviations from reference depth/table proportions
-plus a five-seed Extra Trees average.
-
-The supplied train, development, and test files contain tier labels but no
-exact prices. Therefore v2.0 cannot identify stones literally near $1,500 or
-$5,000; its border specialists instead distinguish the adjacent label pairs
-(Budget/Mid-range and Mid-range/Premium). This proxy must be evaluated, not
-treated as proof that the dollar thresholds are learned.
-
-The full 5×3 CV validation scored 0.9538 Macro-F1 (v1.2: 0.9610); development
-Macro-F1 was 0.9446 (v1.2: 0.9507). Its mean configured stress score was
-0.9327 (v1.2: 0.9380). It fails both accuracy and robustness adoption checks,
-so it is not the final model. v1.2 was re-evaluated on the same Python 3.13.1
-runtime for this comparison; before any release decision, repeat validation on
-the documented Python 3.14.8 runtime.
-
-Evaluate the candidate before considering it for release:
-
-```powershell
-$env:DIAMOND_MODEL_VERSION = "2.0"
-python -m src.evaluate
-python -m src.stress_test
-```
-
-Keep v1.2 as the official model unless the candidate improves the
-pre-established selection criteria and does not regress on held-out
-development or robustness checks. `python -m src.train` writes v2.0 artifacts
-only after its evaluation has been recorded; it does not change
-`final_predictions.csv`.
-
-A second, pre-registered v2.0 search tested eight variants of v1.2 with the
-same rules as the earlier trials (missing-grade specialists, border models,
-cut-proportion features, seed bagging, all combined, and two stronger grade
-guessers): `python -m src.v2_search` and `python -m src.v2_grade_search`,
-results in `experiments/v2_search/` and `experiments/v2_grade_search/`. None
-passed; the best (a stronger grade guesser) matched v1.2 on clean data
-(all-rows CV 0.9592 vs 0.9596) and changed only 9 of the 1,400 test
-predictions. v1.2 therefore stays the final model.
 
 Reproduce and check the release:
 
@@ -190,7 +146,9 @@ points or grams). Every fix is listed in the `_quality.json` report.
 ## Model versions
 
 `DIAMOND_MODEL_VERSION` selects a version for a command; if it is unset, the
-project uses the final model, `1.2` (`FINAL_MODEL_VERSION` in `configs/config.py`). Set it to `0.1` through `0.6`, `1.0`, `1.1`, or experimental `2.0` to reproduce or evaluate another version. The matching
+project uses the final model, `1.2` (`FINAL_MODEL_VERSION` in `configs/config.py`).
+Set it to `0.1` through `0.6`, `1.0`, `1.1`, or the non-adopted experimental
+candidate `2.0` to reproduce or evaluate another version. The matching
 `configs/model_v<version>.json` is the authoritative configuration. A version
 must have its own configuration file; a missing or mismatched version fails
 explicitly. Evaluation and training create their version-specific output
@@ -224,3 +182,18 @@ member's contribution is still to be filled in. The final report
 (`reports/report.pdf`) and slides (`reports/presentation.pptx`, `.pdf`) for
 `model_v1.2` are in `reports/`. Student IDs are kept out of this public
 repository.
+
+## Rejected research candidate: `model_v2.0`
+
+`model_v2.0` was an experimental successor, not an official release. It tested
+missing-grade specialists, adjacent-tier specialists, depth/table deviations,
+and a five-seed Extra Trees average. Since the supplied datasets contain value
+tiers but no exact prices, its border specialists could only use adjacent
+labels as proxies for the $1,500 and $5,000 boundaries.
+
+It scored 0.9538 Macro-F1 in 5×3 CV and 0.9446 on development (v1.2: 0.9610
+and 0.9507), and its mean configured stress score was 0.9327 (v1.2: 0.9380).
+It failed the adoption checks. A separate pre-registered search of eight more
+variants also found no candidate that passed. Therefore v1.2 remains the only
+final model and the official submission. Full methods and results are in
+[`models/MODEL_VERSIONS.md`](models/MODEL_VERSIONS.md).
