@@ -1,4 +1,4 @@
-# Model Versions: Experimental Progression and Final Synthesis
+# Model Versions: Experimental Progression and Final Model
 
 This registry documents the hypotheses, methods, evidence, and selection
 decisions behind every evaluated model. Each configuration in
@@ -26,48 +26,15 @@ rows.
 | `model_v0.4` | Geometry-aware ordinal model | 0.955329 ± 0.005443 | 0.946185 | 0.947778 |
 | `model_v0.5` | Ordinal/gradient-boosting soft vote | 0.958590 ± 0.005372 | 0.950593 | 0.951667 |
 | `model_v0.6` | Log-volume feature ablation | 0.959298 ± 0.004393 | 0.951486 | 0.952778 |
-| `model_v1.0` | **Final Synthesis Model** | **0.959558 ± 0.004262** | **0.950370** | **0.951667** |
-| `model_v1.1` | v1.0 + robust file reading (live challenge) | 0.959558 ± 0.004262 | 0.950370 | 0.951667 |
-| `model_v1.2` | **v1.1 + monotone ordinal boosting (current default)** | **0.960969 ± 0.004460** | **0.950708** | **0.952222** |
+| `model_v1.0` | First consolidated ensemble (v1.x base) | 0.959558 ± 0.004262 | 0.950370 | 0.951667 |
+| `model_v1.1` | v1.0 ensemble + robust file reading | 0.959558 ± 0.004262 | 0.950370 | 0.951667 |
+| `model_v1.2` | **Final model: v1.1 + monotone ordinal boosting** | **0.960969 ± 0.004460** | **0.950708** | **0.952222** |
+| `model_v2.0` | Experimental candidate, not adopted | 0.953816 ± 0.005677 | 0.944568 | 0.945556 |
 
 Scores are reported to six decimal places from the recorded experiment index
 and per-version metrics. Cross-validation standard deviations describe
 variation across the 15 fold scores; they are not confidence intervals for
 independent datasets.
-
-## `model_v2.0` — experimental live-challenge candidate
-
-This is an evaluated research candidate, not an approved replacement for
-v1.2. It adds:
-
-1. Three grade-omission specialists. Each is trained with one of cut, colour,
-   or clarity held constant, and is used when that grade is absent; if several
-   are absent, their specialist probabilities are averaged.
-2. Two adjacent-tier specialists, one for Budget/Mid-range and one for
-   Mid-range/Premium. When the main prediction's maximum probability is below
-   0.7, the specialist for the more probable adjacent pair refines that pair's
-   probabilities while retaining the main model's probability mass for the
-   pair.
-3. Absolute depth/table deviations from reference proportions (61.5% and
-   56.5%) for the gradient-boosting and Extra Trees views, and an Extra Trees
-   probability average over five fixed seeds.
-
-The source files do not include exact prices, only the three value-band
-labels. It is therefore impossible to isolate examples literally near the
-$1,500 and $5,000 boundaries; adjacent-label specialists are an explicit
-proxy, not price-threshold models. The full repeated-CV, held-out development,
-and three-seed stress protocol was run on Python 3.13.1, with v1.2 re-evaluated
-on the same runtime. The final-code v2.0 validation scored 0.953816 ± 0.005677
-in 5×3 CV and 0.944568
-development Macro-F1 (accuracy 0.945556). Relative to v1.2, its paired CV
-difference was -0.007152 (p = 0.000041; v2.0 was better on 1/15 folds), and
-development Macro-F1 was lower by 0.006140. The three-seed stress-test mean
-was 0.932687 (v1.2: 0.938023), with worst configured scores of 0.903795 and
-0.908880 respectively. It fails both accuracy and robustness adoption checks;
-the active default and official submission therefore remain `model_v1.2`.
-Before any release decision, repeat validation on the documented Python 3.14.8
-runtime. Detailed results are under `experiments/model_v2.0/`. The v2.0
-configuration is authoritative in `configs/model_v2.0.json`.
 
 ## Dated re-evaluation and robustness runs
 
@@ -101,117 +68,114 @@ predictions are unaffected by input corruption.
 
 ## Iterative experimental record
 
-### `model_v0.1` — establish a meaningful baseline
+### `model_v0.1` — establish a reference point
 
-The initial candidate always predicts the majority class, with median numeric
-imputation and no geometry repair. Its development accuracy is 0.370556, but
-its Macro-F1 is only 0.180246. This establishes that accuracy alone is not an
-adequate selection criterion for the three-tier target. The model is retained
-as a reference, not as a viable predictor.
+**Question.** How well can a model score without learning relationships
+between diamond characteristics and value tier?
 
-### `model_v0.2` — test the dominant size signal
+**Method.** Always predict the majority class. Numeric missing values use
+median imputation; no geometry repair or grade modeling is applied.
 
-The majority predictor is replaced with two carat cutoffs learned to maximize
-training-fold Macro-F1. Development Macro-F1 rises to 0.843377, demonstrating
-that carat is a strong signal. The large improvement justifies more expressive
-models, while the carat-only rule remains too limited to capture grade and
-measurement information.
+**Evidence.** Development accuracy is 0.370556, but Macro-F1 is only 0.180246.
+The low Macro-F1 shows why accuracy alone is not a suitable selection metric
+for this three-tier problem.
 
-### `model_v0.3` — assess a local nonlinear model
+**Decision.** Keep as a reference baseline only; it is not a viable predictor.
 
-Scaled, distance-weighted K-nearest neighbours (`k=15`) uses log-carat,
-ordinal grades, depth, table, and dimensions. Development Macro-F1 is 0.918449:
-better than the simple baselines, but below subsequent geometry-aware and
-ensemble candidates. This trial motivates a model that can exploit
-measurement structure without relying only on local distances.
+### `model_v0.2` — measure the carat signal
 
-### `model_v0.4` — incorporate physical consistency
+**Question.** How much of the target can be explained by diamond size alone?
 
-This version introduces geometric consistency repair and
-geometry-informed numeric imputation, together with probabilistic
-marginalization over missing grades and a cumulative-logit ordinal estimator.
-It reaches 0.955329 CV Macro-F1 and 0.946185 development Macro-F1. The
-improvement supports retaining the geometry-aware preprocessing and ordinal
-structure as the core of later candidates.
+**Method.** Replace the constant prediction with two carat cutoffs selected
+to maximize training-fold Macro-F1.
 
-### `model_v0.5` — test complementary ensemble members
+**Evidence.** Development Macro-F1 rises to 0.843377, confirming that carat
+is a strong signal, but a size-only rule cannot use grade or measurement
+information.
 
-Gradient boosting is added to the v0.4 ordinal model, with class probabilities
-combined by an unweighted soft vote. The development Macro-F1 increases to
-0.950593 and CV Macro-F1 to 0.958590. The result supports combining the
-interpretable ordinal component with a nonlinear tree-based learner.
+**Decision.** Keep as a simple baseline and move to models that combine
+multiple characteristics.
 
-### `model_v0.6` — isolate the contribution of log-volume
+### `model_v0.3` — test a local nonlinear model
 
-Extra Trees is added to the v0.5 ensemble, and its feature view is augmented
-with `lvol = log(x * y * z)`. This is a targeted feature ablation, not an
-independent modeling direction. The result is 0.959298 CV Macro-F1 and
-0.951486 development Macro-F1. Relative to v1.0, the CV mean difference is
--0.000260 (paired-test p=0.534), while the development score is higher by
-0.001116. Given the small, inconclusive CV difference and the single held-out
-development comparison, the evidence does not establish a generalizable gain
-from passing `lvol` to the final estimator. The trial is preserved because it
-informs the final feature-selection decision.
+**Question.** Can nearby examples in a scaled feature space capture useful
+nonlinear patterns?
 
-## `model_v1.0` — Final Synthesis Model
+**Method.** Use distance-weighted K-nearest neighbours (`k=15`) with
+log-carat, ordinal grades, depth, table, and dimensions.
 
-Version 1.0 is the conclusion of the preceding experiments, not an unrelated
-random model. It consolidates the geometry-aware imputation and repair first
-introduced in v0.4, the soft-voting strategy supported by v0.5, and the
-feature-engineering evidence from v0.6, including the explicit evaluation of
-log-volume. The final feature set reflects the v0.6 ablation decision:
-`lvol` is calculated by the shared feature pipeline but is not passed to the
-selected Extra Trees estimator, because the measured improvement was small
-and inconclusive. This distinction between an engineered candidate feature
-and a selected estimator input is intentional and keeps the final choice
-consistent with the recorded evidence.
+**Evidence.** Development Macro-F1 reaches 0.918449, outperforming the
+baselines but not the later geometry-aware and ensemble models.
 
-### Final pipeline
+**Decision.** Retain as an evaluated comparison. Its result motivates
+modeling physical measurement structure in addition to local distances.
 
-The model predicts `Budget`, `Mid-range`, or `Premium` from carat, cut, color,
-clarity, depth, table, and dimensions. `record_id` is preserved for matching
-predictions to input rows and is excluded from estimator features.
+### `model_v0.4` — add geometry-aware preprocessing and ordinal structure
 
-1. **Input normalization:** numeric values and grade labels are standardized;
-   missing and physically implausible measurements are represented as missing.
-2. **Geometry-aware preprocessing:** fitted relations between dimensions,
-   depth, carat, and volume identify inconsistent measurements and provide
-   geometry-derived imputations. Training-fold fits are isolated during CV.
-3. **Missing-grade uncertainty:** grade classifiers estimate probabilities
-   for missing cut, color, or clarity values. The final model marginalizes
-   predictions over plausible grades rather than committing to one guessed
-   category.
-4. **Soft-voting ensemble:** class probabilities from the three configured
-   estimators are averaged without weights.
+**Question.** Do physical consistency and the ordered nature of the target
+improve on the local model?
 
-| Member | Principal inputs | Configuration |
-|---|---|---|
-| Cumulative-logit ordinal model | Log-carat, one-hot grades, depth, table | `knots=0`, `inter=false`, `alpha=0.0001` |
-| Gradient boosting | Log-carat, ordinal grades, depth, table | `n_estimators=800`, `learning_rate=0.025`, `max_depth=2`, `subsample=0.8` |
-| Extra Trees | Gradient-boosting feature set plus `x`, `y`, `z` | `n_estimators=500`, `min_samples_leaf=4`, `max_features=1.0` |
+**Method.** Add geometry-informed numeric imputation and consistency repair,
+probabilistic marginalization over missing grades, and a cumulative-logit
+ordinal estimator.
 
-The deterministic seed is 42. The complete hyperparameters, validation
-settings, and preprocessing choices are recorded in
-`configs/model_v1.0.json`.
+**Evidence.** CV Macro-F1 is 0.955329 and development Macro-F1 is 0.946185.
 
-### Selection evidence and interpretation
+**Decision.** The improvement supports keeping geometry-aware preprocessing
+and ordinal modeling in subsequent candidates.
 
-The final model records 0.959558 mean CV Macro-F1 (fold SD 0.004262) and
-0.950370 development Macro-F1 (95% bootstrap CI 0.940552–0.960572). The
-development accuracy is 0.951667. v0.6 has a marginally higher development
-score, but its paired CV comparison with v1.0 does not provide evidence of a
-reliable improvement. Version 1.0 therefore selects the simpler estimator
-feature view while retaining the geometric pipeline and ensemble combination
-that were supported across the progression.
+### `model_v0.5` — combine complementary estimators
 
-After model selection, the v1.0 deployment artifact is fitted on the combined
-7,200-row train and development set. Its final-test predictions are stored in
-`submissions/model_v1.0/final_predictions.csv`; they are not used to calculate
-the development metrics above. The corresponding manifest records the
-configuration and data hashes, software versions, training inputs, and
-prediction-file details.
+**Question.** Does a nonlinear tree learner add useful information to the
+ordinal model?
 
-## `model_v1.1` — robust reading of messy input files
+**Method.** Add gradient boosting to the v0.4 ordinal estimator and average
+their class probabilities with an unweighted soft vote.
+
+**Evidence.** CV Macro-F1 increases to 0.958590 and development Macro-F1 to
+0.950593.
+
+**Decision.** Retain soft voting as the ensemble strategy for later models.
+
+### `model_v0.6` — evaluate log-volume as an estimator feature
+
+**Question.** Does explicitly passing volume information to a tree estimator
+improve the ensemble?
+
+**Method.** Add Extra Trees to the v0.5 ensemble and include
+`lvol = log(x * y * z)` in its feature view.
+
+**Evidence.** CV Macro-F1 is 0.959298 and development Macro-F1 is 0.951486.
+Relative to v1.0, the CV mean difference is -0.000260 (paired-test p=0.534),
+while the single development score is higher by 0.001116.
+
+**Decision.** The evidence does not establish a generalizable gain from
+passing `lvol` to the estimator. Preserve the trial as a feature-selection
+ablation; the later v1.0 model calculates but does not pass `lvol` to Extra
+Trees.
+
+### `model_v1.0` — consolidate the initial ensemble
+
+**Question.** Can the strongest supported components from v0.4–v0.6 be
+combined without retaining an inconclusive feature?
+
+**Method.** Consolidate geometry-aware imputation and repair, missing-grade
+marginalization, and the three-member soft-voting ensemble: cumulative-logit
+ordinal model, gradient boosting, and Extra Trees. The Extra Trees member uses
+`x`, `y`, and `z`, but not `lvol`.
+
+**Evidence.** CV Macro-F1 is 0.959558 ± 0.004262 and development Macro-F1 is
+0.950370 (95% bootstrap CI 0.940552–0.960572); development accuracy is
+0.951667. Although v0.6 has a higher development score, the paired CV
+comparison does not show a reliable improvement.
+
+**Decision.** This is the first consolidated v1.x model, not the final
+release. Its selected feature view favors the simpler Extra Trees inputs
+while retaining the preprocessing and ensemble components supported across
+the progression. Its fitted artifact and predictions remain available under
+`models/model_v1.0/` and `submissions/model_v1.0/`.
+
+### `model_v1.1` — robust reading of messy input files
 
 **Hypothesis.** The live in-class file has "more challenging data quality". The
 v1.0 cell-level cleaning handles messy *values*, but a messy *file* could still
@@ -266,7 +230,7 @@ treatment. The dated run is under `experiments/model_v1.1/torture_tests/`.
 the recorded SHA-256 hashes also match on Windows, where `core.autocrlf` would
 otherwise rewrite line endings.
 
-## `model_v1.2` — monotone ordinal boosting as a fourth member
+### `model_v1.2` — add monotone ordinal boosting; final model
 
 **Hypothesis.** Price can only rise with carat, colour and clarity at otherwise
 equal characteristics. A boosted model forced to respect this ordering should
@@ -300,14 +264,48 @@ On its own, monotone boosting was not better than ordinary boosting
 (0.9585 CV); its value is as an additional, differently constrained ensemble
 member.
 
-**Decision.** Adopt as the default version. The gain is small (about +0.15
-points) and on `train.csv` alone it is suggestive rather than significant
-(p = 0.075); on all 7,200 labelled rows the same comparison is significant
-(p = 0.013) and v1.2 is better on 12 of 15 folds in both settings, while it is
-never worse on development or under stress. The selection objective here is
-the highest expected Macro-F1, because additional accuracy is rewarded; under
+**Decision.** Adopt as the final model and default version. The gain is small
+(about +0.15 percentage points): on `train.csv` alone it is suggestive rather
+than significant (p = 0.075); on all 7,200 labelled rows the same comparison
+is significant (p = 0.013) and v1.2 is better on 12 of 15 folds in both
+settings, while it is never worse on development or under stress. The selection
+objective is the highest expected Macro-F1, because additional accuracy is
+rewarded; under
 the "simplest model within one standard error" rule used for v1.0, v1.0 would
-remain the choice. Both are retained, so either can be submitted.
+remain the choice. Both are retained for reproducibility, but only v1.2 is the
+official final model.
+
+### Final pipeline (`model_v1.2`)
+
+The final model predicts `Budget`, `Mid-range`, or `Premium` from carat, cut,
+color, clarity, depth, table, and dimensions. `record_id` is preserved for
+matching predictions to input rows and is excluded from estimator features.
+The v1.1 reader handles messy input files before the shared prediction
+pipeline.
+
+1. **Input normalization:** numeric values and grade labels are standardized;
+   missing and physically implausible measurements are represented as missing.
+2. **Geometry-aware preprocessing:** fitted relations between dimensions,
+   depth, carat, and volume identify inconsistent measurements and provide
+   geometry-derived imputations. Training-fold fits are isolated during CV.
+3. **Missing-grade uncertainty:** grade classifiers estimate probabilities
+   for missing cut, color, or clarity values. The final model marginalizes
+   predictions over plausible grades rather than committing to one guessed
+   category.
+4. **Soft-voting ensemble:** class probabilities from four configured
+   estimators are averaged without weights.
+
+| Member | Principal inputs | Configuration |
+|---|---|---|
+| Cumulative-logit ordinal model | Log-carat, one-hot grades, depth, table | `knots=0`, `inter=false`, `alpha=0.0001` |
+| Gradient boosting | Log-carat, ordinal grades, depth, table | `n_estimators=800`, `learning_rate=0.025`, `max_depth=2`, `subsample=0.8` |
+| Extra Trees | Gradient-boosting feature set plus `x`, `y`, `z` | `n_estimators=500`, `min_samples_leaf=4`, `max_features=1.0` |
+| Monotone ordinal boosting | Log-carat, ordinal grades, depth, table; monotone in carat, color, clarity | Frank–Hall decomposition; 600 iterations, 15 leaves |
+
+The deterministic seed is 42. The complete hyperparameters, validation
+settings, and preprocessing choices are recorded in
+`configs/model_v1.2.json`. The v1.0 artifact is a historical version; the
+official submission is the v1.2 artifact.
 
 ## Trials after `model_v1.2` (not adopted)
 
@@ -404,10 +402,10 @@ Equal averaging is the more reliable choice.
 
 ### Pre-registered v2.0 search (not adopted)
 
-**Question.** Can a real `model_v2.0` be built from ideas aimed at the two weak spots
+**Question.** Can a `model_v2.0` be built from ideas aimed at the two weak spots
 found by the error analysis: rows with a missing grade (about 10 % error vs 4.3 % on
-complete rows) and stones near the price borders? This is the second v2.0 attempt,
-next to the `model_v2.0` candidate above. Eight variants of v1.2 were scored with
+complete rows) and stones near the price borders? This is a second experimental
+attempt; the initial v2.0 candidate is documented below. Eight variants of v1.2 were scored with
 `python -m src.v2_search` (run `experiments/v2_search/20261217T100649.727386Z/`) and
 `python -m src.v2_grade_search` (run
 `experiments/v2_grade_search/20261217T110816.403905Z/`). Both scripts were committed
@@ -437,12 +435,30 @@ and v1.2 stays final.
 - Refitted on all 7,200 rows, G1 changes only 9 of the 1,400 test predictions, and
   none of the 82 test stones with a missing grade.
 - Combining the ideas (D4) is significantly worse.
-- The other v2.0 attempt (`model_v2.0` above) reached the same conclusion.
+- The initial v2.0 candidate documented below reached the same conclusion.
 
 Together with the earlier trials, more than twenty ideas after v1.2 all land within
 about ±0.002 of it, so v1.2 is taken as the limit of what these columns allow.
 Testing further ideas until one passed by chance (about 1 in 20 under these rules)
 would not be a real improvement, so the search was stopped here.
+
+### Initial `model_v2.0` candidate (not adopted)
+
+This evaluated research candidate was not approved as a replacement for v1.2.
+It added three grade-omission specialists, two adjacent-tier specialists for
+low-confidence predictions, absolute depth/table deviations from reference
+proportions, and an Extra Trees probability average over five fixed seeds.
+
+The source files contain value-band labels but no exact prices. The
+adjacent-tier specialists are therefore proxies for the $1,500 and $5,000
+boundaries, not price-threshold models. Evaluation on Python 3.13.1 (with v1.2
+rerun on the same runtime) gave 0.953816 ± 0.005677 CV Macro-F1 and 0.944568
+development Macro-F1 (accuracy 0.945556). Relative to v1.2, paired CV
+difference was -0.007152 (p = 0.000041; better on 1/15 folds), development
+Macro-F1 was lower by 0.006140, and mean configured stress score was 0.932687
+(v1.2: 0.938023). It failed both accuracy and robustness adoption checks.
+Detailed results and its authoritative configuration remain under
+`experiments/model_v2.0/` and `configs/model_v2.0.json`.
 
 ## Final release `v1.2-final` (`model_v1.2`, unchanged)
 
