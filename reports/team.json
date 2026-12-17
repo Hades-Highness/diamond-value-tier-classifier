@@ -3,11 +3,11 @@
   "members": [
     {
       "student_name": "MOUSSAOUI MOHAMED CHARIF",
-      "contribution": "REPLACE_WITH_VERIFIED_CONTRIBUTION"
+      "contribution": "Designed the versioned project structure on GitHub, including configurations, dated runs, and per-version comparisons; developed model versions v0.1 to v1.0, including the baselines, carat thresholds, K-nearest-neighbours trial, geometry-aware preprocessing, ordinal model, ensemble experiments, and log-volume evaluation; built unit and stress/torture tests; developed and evaluated the experimental v2.0 candidate and documented why it was not adopted; maintained the model-version registry and README."
     },
     {
       "student_name": "PINKY JANNATUL FERDOUS",
-      "contribution": "REPLACE_WITH_VERIFIED_CONTRIBUTION"
+      "contribution": "Developed v1.1 robust reading of messy challenge files and v1.2 monotone ordinal boosting; ran and analyzed post-v1.2 candidate searches, data augmentation, learned combinations, and the pre-registered v2.0 search; prepared the v1.2-final release and its reproducibility checks."
     }
   ]
 }
